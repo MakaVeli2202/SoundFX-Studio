@@ -1,4 +1,4 @@
-﻿using SoundFXStudio.Models;
+using SoundFXStudio.Models;
 using SoundFXStudio.Services;
 using SoundFXStudio.Services.DSP;
 using SoundFXStudio.ViewModels;
@@ -39,10 +39,11 @@ public partial class MainWindow : Window
             ? (HeroImage.ActualWidth, HeroImage.ActualHeight)
             : (998, 1024);
 
-    public MainWindow(ILogService? logService = null)
+    public MainWindow(ILogService? logService = null, bool reviewOnly = false)
     {
         _logService = logService;
         InitializeComponent();
+        if (reviewOnly) return;
         DataContext = new MainViewModel(logService);
         Loaded += MainWindow_Loaded;
         Closed += MainWindow_Closed;

@@ -1,6 +1,7 @@
 [Setup]
+UsePreviousTasks=no
 AppName=SoundFX Studio
-AppVersion=1.0.8
+AppVersion=1.0.9
 AppPublisher=SoundFX Studio
 AppId={{A2B3C4D5-E6F7-4812-9ABC-DEF012345678}
 DefaultDirName={autopf}\SoundFX Studio
@@ -24,6 +25,7 @@ UsedUserAreasWarning=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
+Name: "voicemeeter"; Description: "Install Voicemeeter audio driver if missing"; Flags: unchecked
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional icons:"
 Name: "startupicon"; Description: "Start SoundFX Studio with &Windows"; GroupDescription: "Additional icons:"
 
@@ -41,11 +43,8 @@ Name: "{commondesktop}\SoundFX Studio";   Filename: "{app}\SoundFXStudio.exe"; T
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "SoundFXStudio"; ValueData: """{app}\SoundFXStudio.exe"""; Flags: uninsdeletevalue; Tasks: startupicon
 
-[UninstallDelete]
-Type: filesandordirs; Name: "{userappdata}\SoundFXStudio"
-
 [Run]
-Filename: "{tmp}\voicemeetersetup.exe"; Parameters: "-i -h"; WorkingDir: "{tmp}"; StatusMsg: "Installing Voicemeeter (silent)…"; Flags: runhidden waituntilterminated; Check: NotVoicemeeterInstalled
+Filename: "{tmp}\voicemeetersetup.exe"; WorkingDir: "{tmp}"; StatusMsg: "Installing Voicemeeter…"; Tasks: voicemeeter; Flags: skipifsilent waituntilterminated; Check: NotVoicemeeterInstalled
 Filename: "{app}\SoundFXStudio.exe"; Description: "Launch SoundFX Studio now"; Flags: nowait postinstall skipifsilent shellexec
 
 [Code]

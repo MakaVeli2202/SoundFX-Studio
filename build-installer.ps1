@@ -29,6 +29,8 @@ dotnet publish $project -c Release -r win-x64 --self-contained true `
     -p:EnableCompressionInSingleFile=true `
     -o $publishDir
 
+if ($LASTEXITCODE -ne 0) { throw "Publish failed ($LASTEXITCODE)" }
+
 if ($PublishOnly) { Write-Host 'Publish complete (PublishOnly specified).'; exit 0 }
 
 $iscc = Get-Command iscc.exe -ErrorAction SilentlyContinue
@@ -51,3 +53,4 @@ if ($null -eq $iscc) {
 $issPath = Join-Path $scriptDir 'installer.iss'
 Write-Host "Building installer using ISCC: $issPath"
 & "$($iscc.Path)" $issPath
+if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed ($LASTEXITCODE)" }

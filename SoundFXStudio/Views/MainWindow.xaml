@@ -11,7 +11,9 @@
         Background="#0B1226"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
-        ResizeMode="NoResize"
+        ResizeMode="CanResizeWithGrip"
+        MaxWidth="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Width}"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
 
     <Window.Resources>
@@ -449,7 +451,9 @@
 
     </Window.Resources>
 
-    <Border Margin="0"
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" >
+    <Border Width="1366" Height="900" Margin="0"
         CornerRadius="10">
         <Border.BorderBrush>
 
@@ -1041,7 +1045,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider x:Name="PitchSlider"
+                                    <Slider AutomationProperties.Name="Pitch in semitones" x:Name="PitchSlider"
                                             Grid.Column="0"
                                             Minimum="-12"
                                             Maximum="12"
@@ -1066,7 +1070,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider x:Name="FormantSlider"
+                                    <Slider AutomationProperties.Name="Formant shift" x:Name="FormantSlider"
                                             Grid.Column="0"
                                             Minimum="0.5"
                                             Maximum="2.0"
@@ -1153,7 +1157,7 @@
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
                                 <TextBlock Text="LEVEL" Foreground="#8EA2C0" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
-                                <Slider Width="96" Minimum="5" Maximum="100" Margin="7,0,0,0"
+                                <Slider AutomationProperties.Name="Soundboard volume percent" Width="96" Minimum="5" Maximum="100" Margin="7,0,0,0"
                                         Value="{Binding MasterVolumePercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                         VerticalAlignment="Center"
                                         ToolTip="Master volume for all sound playback (percent)"/>
@@ -1603,7 +1607,7 @@
                                                     <TextBlock Text="{Binding KeyboardWindowScale, StringFormat='{}{0:P0}', ConverterCulture=en-US}"
                                                                Foreground="#00D4FF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                                 </Grid>
-                                                <Slider Minimum="0.5" Maximum="2.0"
+                                                <Slider AutomationProperties.Name="Keyboard scale" Minimum="0.5" Maximum="2.0"
                                                         Value="{Binding KeyboardWindowScale, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                         TickFrequency="0.05" IsSnapToTickEnabled="False"
                                                         VerticalAlignment="Center"/>
@@ -2468,4 +2472,6 @@
             </EventTrigger>
         </Border.Triggers>
     </Border>
+    </Viewbox>
+    </ScrollViewer>
 </Window>

@@ -2,6 +2,9 @@ namespace SoundFXStudio.Models;
 
 public class VoiceChangerPreset
 {
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>? AdditionalData { get; set; }
+
     public string Id { get; set; } = string.Empty;
 
     public string Name { get; set; } = string.Empty;

@@ -42,6 +42,20 @@ public sealed class VoiceChangerService : IDisposable
         if (_disposed) throw new ObjectDisposedException(nameof(VoiceChangerService));
         if (IsRunning) Stop();
 
+        try
+        {
+            StartCore(micDeviceId, outputDeviceIndex, pitchSemitones);
+            IsRunning = true;
+        }
+        catch
+        {
+            Stop();
+            throw;
+        }
+    }
+
+    private void StartCore(string? micDeviceId, int outputDeviceIndex, float pitchSemitones)
+    {
         _pitchSemitones = pitchSemitones;
 
         ISampleProvider sampleProvider;
@@ -64,15 +78,9 @@ public sealed class VoiceChangerService : IDisposable
                 sampleProvider = new DownmixToMonoSampleProvider(sampleProvider);
             }
         }
-        catch
+        catch when (string.IsNullOrWhiteSpace(micDeviceId))
         {
-            if (_capture is not null)
-            {
-                _capture.DataAvailable -= OnWasapiDataAvailable;
-                _capture.Dispose();
-                _capture = null;
-            }
-            _buffer = null;
+            Stop();
 
             _waveIn = new WaveInEvent
             {
@@ -104,28 +112,14 @@ public sealed class VoiceChangerService : IDisposable
 
         _effectProvider = new EffectSampleProvider(_transform, Chain);
 
-        IsRunning = true;
-        try
-        {
-            _waveOut = new WaveOutEvent
-            {
-                DeviceNumber = outputDeviceIndex
-            };
-
-            _waveOut.Init(_effectProvider);
-
-            _waveOut.Play();
-        }
-        catch
-        {
-            Stop();
-            throw;
-        }
+        _waveOut = new WaveOutEvent { DeviceNumber = outputDeviceIndex };
+        _waveOut.Init(_effectProvider);
+        _waveOut.Play();
     }
 
     public void Stop()
     {
-        if (!IsRunning) return;
+        // Startup can fail after capture starts, before playback is ready.
 
         IsRunning = false;
 
@@ -133,7 +127,7 @@ public sealed class VoiceChangerService : IDisposable
         {
             _capture.DataAvailable -= OnWasapiDataAvailable;
             try { _capture.StopRecording(); } catch { }
-            _capture.Dispose();
+            try { _capture.Dispose(); } catch { }
             _capture = null;
         }
 
@@ -141,14 +135,14 @@ public sealed class VoiceChangerService : IDisposable
         {
             _waveIn.DataAvailable -= OnWaveInDataAvailable;
             try { _waveIn.StopRecording(); } catch { }
-            _waveIn.Dispose();
+            try { _waveIn.Dispose(); } catch { }
             _waveIn = null;
         }
 
         if (_waveOut is not null)
         {
             try { _waveOut.Stop(); } catch { }
-            _waveOut.Dispose();
+            try { _waveOut.Dispose(); } catch { }
             _waveOut = null;
         }
 

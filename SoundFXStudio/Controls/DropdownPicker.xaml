@@ -66,7 +66,7 @@
                      Foreground="White"
                      FontSize="12"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     SelectionChanged="ItemsList_SelectionChanged"
+                     PreviewKeyDown="ItemsList_PreviewKeyDown"
                      PreviewMouseLeftButtonDown="ItemsList_PreviewMouseLeftButtonDown"
                      MouseLeftButtonUp="ItemsList_MouseLeftButtonUp">
                 <ListBox.ItemContainerStyle>

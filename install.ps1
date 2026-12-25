@@ -299,12 +299,12 @@ function Get-LatestRelease {
         $release = Invoke-RestMethod -Uri "$script:ApiBase/releases/latest" -Headers @{ 'User-Agent' = 'SoundFXStudio-Installer' } -UseBasicParsing
         $tag = [string]$release.tag_name
         if (-not $tag) { return $null }
+        $asset = $release.assets | Where-Object { $_.name -eq $script:AssetName } | Select-Object -First 1
         return [pscustomobject]@{
             Tag     = $tag.Trim().TrimStart('v', 'V')
-            Url     = if ($release.assets | Where-Object { $_.name -like '*Setup*.exe' }) {
-                          $script:DownloadUrl
-                      } else { '' }
-            Size    = 0
+            Url     = $asset.browser_download_url
+            Digest  = $asset.digest
+            Size    = $asset.size
         }
     }
     catch { return $null }
@@ -401,9 +401,7 @@ function Install-Release {
 
     $release = Get-LatestRelease
     if ($null -eq $release) {
-        Write-WarnLine 'Could not reach GitHub to look up the latest release.'
-        if (-not (Confirm 'Download the latest release anyway?' $true)) { return $false }
-        $release = [pscustomobject]@{ Tag = 'latest'; Url = $script:DownloadUrl; Size = 0 }
+        throw "Cannot verify a release without GitHub metadata."
     }
     if (-not $release.Url) {
         throw "Release v$($release.Tag) has no *$script:AssetName asset - build and upload the setup first."
@@ -413,11 +411,14 @@ function Install-Release {
         Write-Ok "Upgrade: keeping your sounds, settings and bindings (installed $($installed.Version) -> v$($release.Tag))"
     }
 
-    Stop-AppIfRunning
-
+    if ($release.Digest -notmatch "^sha256:[a-f0-9]{64}$") { throw "Missing SHA256 release digest." }
     $setup = Save-Release -Release $release
     if (-not (Test-Path -LiteralPath $setup)) { throw 'The setup file could not be downloaded.' }
 
+    if ("sha256:$((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash)" -ne $release.Digest) {
+        throw "Installer digest mismatch."
+    }
+    Stop-AppIfRunning
     $process = Start-Process -FilePath $setup -PassThru -ArgumentList @(
         '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CLOSEAPPLICATIONS'
     )

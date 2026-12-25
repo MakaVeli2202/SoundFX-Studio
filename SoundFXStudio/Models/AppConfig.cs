@@ -1,10 +1,13 @@
-﻿using SoundFXStudio.Infrastructure;
+using SoundFXStudio.Infrastructure;
 using System.Collections.ObjectModel;
 
 namespace SoundFXStudio.Models;
 
 public class AppConfig : ObservableObject
 {
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>? AdditionalData { get; set; }
+
     private string _activeProfileId = string.Empty;
 
     public ObservableCollection<SoundEntry> Sounds { get; set; } = new();

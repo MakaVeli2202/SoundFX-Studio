@@ -9,7 +9,6 @@ namespace SoundFXStudio.Controls;
 
 public partial class DropdownPicker : UserControl
 {
-    private bool _programmatic;
 
     public event EventHandler? Opened;
 
@@ -81,17 +80,16 @@ public partial class DropdownPicker : UserControl
 
     private void OpenPanel()
     {
-        _programmatic = true;
         ItemsList.ItemsSource = ItemsSource;
         ItemsList.SelectedItem = SelectedItem;
-        _programmatic = false;
 
         DropPanel.Visibility = Visibility.Visible;
         Opened?.Invoke(this, EventArgs.Empty);
         ItemsList.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
         {
+            if (!DropPanel.IsVisible) return;
             ItemsList.Focus();
-            if (ItemsList.Items.Count > 0)
+            if (ItemsList.SelectedItem is not null)
                 ItemsList.ScrollIntoView(ItemsList.SelectedItem);
         }));
     }
@@ -106,13 +104,14 @@ public partial class DropdownPicker : UserControl
         ClosePanel();
     }
 
-    private void ItemsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void ItemsList_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (_programmatic)
-            return;
-
-        if (ItemsList.SelectedItem is not null)
-            SelectedItem = ItemsList.SelectedItem;
+        if (e.Key is not (Key.Enter or Key.Escape)) return;
+        e.Handled = true;
+        if (e.Key == Key.Enter && ItemsList.SelectedItem is { } choice)
+            SetCurrentValue(SelectedItemProperty, choice);
+        ClosePanel();
+        ToggleBtn.Focus();
     }
 
     private void ItemsList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -126,11 +125,9 @@ public partial class DropdownPicker : UserControl
         if (itemsControl.ItemContainerGenerator.ItemFromContainer(item) is { } clicked
             && clicked != DependencyProperty.UnsetValue)
         {
-            _programmatic = true;
             ItemsList.SelectedItem = clicked;
-            _programmatic = false;
             if (clicked is not null)
-                SelectedItem = clicked;
+                SetCurrentValue(SelectedItemProperty, clicked);
         }
     }
 

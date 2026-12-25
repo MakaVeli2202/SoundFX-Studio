@@ -1,4 +1,4 @@
-﻿using Hardcodet.Wpf.TaskbarNotification;
+using Hardcodet.Wpf.TaskbarNotification;
 using SoundFXStudio.Models;
 using SoundFXStudio.Services;
 using SoundFXStudio.Views.Dialogs;
@@ -112,6 +112,20 @@ public partial class App : Application
 
     private async void App_Startup(object sender, StartupEventArgs e)
     {
+        if (e.Args is ["--review-screens"])
+        {
+            try
+            {
+                ReviewScreens.Capture();
+                Shutdown(0);
+            }
+            catch (Exception ex)
+            {
+                System.IO.File.WriteAllText("review-error.txt", ex.ToString());
+                Shutdown(1);
+            }
+            return;
+        }
         var splash = new LoadingScreenWindow();
         splash.Show();
         await Dispatcher.Yield(DispatcherPriority.Background);

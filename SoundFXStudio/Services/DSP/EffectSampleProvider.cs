@@ -18,7 +18,11 @@ public sealed class EffectSampleProvider : ISampleProvider
     public int Read(float[] buffer, int offset, int count)
     {
         var read = _source.Read(buffer, offset, count);
-        _chain.Process(buffer.AsSpan(offset, read));
+        if (!_chain.IsEnabled) return read;
+        var samples = buffer.AsSpan(offset, read);
+        _chain.Process(samples);
+        foreach (ref var sample in samples)
+            sample = float.IsFinite(sample) ? Math.Clamp(sample, -1f, 1f) : 0f;
         return read;
     }
 }
