@@ -35,6 +35,27 @@ jobs:
           git archive --format=zip -o SoundFXStudio-Source.zip HEAD
           Copy-Item installer-output/SoundFXStudio-Setup.exe .
           Get-FileHash SoundFXStudio-*.zip,SoundFXStudio-Setup.exe,screens.zip | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content SHA256SUMS.txt -Encoding ascii
+          $version = ([xml](Get-Content SoundFXStudio/SoundFXStudio.csproj -Raw)).Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Version mismatch' }
+          if (!(Select-String -Quiet -Path installer.iss -Pattern "^AppVersion=$([regex]::Escape($version))$")) { throw 'Installer version mismatch' }
+          $dir = Join-Path $env:RUNNER_TEMP 'SoundFXCheck'
+          $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TASKS=',"/DIR=$dir")
+          $setup = Start-Process ./SoundFXStudio-Setup.exe -ArgumentList $argsList -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Install failed' }
+          Expand-Archive SoundFXStudio-Portable.zip portable-check
+          Expand-Archive SoundFXStudio-Source.zip source-check
+          if (!(Test-Path source-check/SoundFXStudio.sln)) { throw 'Source incomplete' }
+          foreach ($path in @("$dir/SoundFXStudio.exe", 'portable-check/SoundFXStudio.exe')) {
+            if ((Get-FileHash $path).Hash -ne (Get-FileHash publish/SoundFXStudio.exe).Hash) { throw 'Package mismatch' }
+          }
+          $sentinel = Join-Path $env:APPDATA 'SoundFXStudio/keep-test.txt'
+          New-Item $sentinel -ItemType File -Force | Out-Null
+          $uninstall = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru -Wait
+          if ($uninstall.ExitCode -or !(Test-Path $sentinel)) { throw 'Uninstall preservation failed' }
+          Get-Content SHA256SUMS.txt | ForEach-Object {
+            $checksum, $file = $_ -split '  ', 2
+            if ((Get-FileHash $file).Hash -ne $checksum) { throw 'Bad checksum' }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: verified

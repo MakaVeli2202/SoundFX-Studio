@@ -14,10 +14,11 @@ public class ChordRuntimeServiceTests
         profile.Assignments.Add(new KeyAssignment { KeyId = "S", ActionId = actionA.Id, HotkeyText = "S" });
 
         var executions = new List<Guid>();
-        var service = CreateService(config, executions);
+        var fired = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var service = CreateService(config, executions, fired);
 
         await service.HandleKeyDownAsync("S");
-        await Task.Delay(200);
+        await fired.Task.WaitAsync(TimeSpan.FromSeconds(3));
 
         Assert.Equal(new[] { actionA.Id }, executions);
     }
@@ -254,7 +255,7 @@ public class ChordRuntimeServiceTests
         Assert.Equal(new[] { actionB.Id }, executions);
     }
 
-    private static ChordRuntimeService CreateService(AppConfig config, List<Guid> executions)
+    private static ChordRuntimeService CreateService(AppConfig config, List<Guid> executions, TaskCompletionSource? fired = null)
     {
         return new ChordRuntimeService(
             () => config,
@@ -267,6 +268,7 @@ public class ChordRuntimeServiceTests
                 if (assignment.ActionId is Guid actionId)
                 {
                     executions.Add(actionId);
+                    fired?.TrySetResult();
                 }
 
                 return Task.CompletedTask;
