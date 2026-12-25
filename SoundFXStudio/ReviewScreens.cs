@@ -7,6 +7,16 @@ namespace SoundFXStudio;
 
 internal static class ReviewScreens
 {
+    private sealed class Fixture
+    {
+        public string CurrentPage { get; set; } = "";
+        public string SettingsSection { get; set; } = "";
+        public string SearchText { get; set; } = "";
+        public double KeyboardWindowScale { get; set; }
+        public int MasterVolumePercent { get; set; }
+        public double FormantShift { get; set; }
+    }
+
     internal static void Capture()
     {
         Directory.CreateDirectory("screens");
@@ -19,7 +29,7 @@ internal static class ReviewScreens
             foreach (var section in new[] { "Home", "Effects", "SoundLibrary", "General", "Audio", "Keybinds", "Tools", "Advanced" })
             {
                 var page = section is "Home" or "Effects" or "SoundLibrary" ? section : "Settings";
-                view.DataContext = new { CurrentPage = page, SettingsSection = section, SearchText = "",
+                view.DataContext = new Fixture { CurrentPage = page, SettingsSection = section, SearchText = "",
                     KeyboardWindowScale = 1.0, MasterVolumePercent = 80, FormantShift = 1.0 };
                 view.Measure(size);
                 view.Arrange(new Rect(size));

@@ -451,8 +451,8 @@
 
     </Window.Resources>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
-    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" >
+
+    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
     <Border Width="1366" Height="900" Margin="0"
         CornerRadius="10">
         <Border.BorderBrush>
@@ -2473,5 +2473,4 @@
         </Border.Triggers>
     </Border>
     </Viewbox>
-    </ScrollViewer>
 </Window>

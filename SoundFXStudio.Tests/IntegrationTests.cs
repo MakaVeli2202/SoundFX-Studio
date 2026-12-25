@@ -104,17 +104,21 @@ public class IntegrationTests
     }
 
     [Fact]
-    public void AudioDeviceService_GetOutputDevices_ReturnsDevices()
+    public void AudioDeviceService_HandlesHeadlessAndFiltersUnavailableEndpoints()
     {
-        // Arrange
+        const NAudio.CoreAudioApi.DeviceState active = NAudio.CoreAudioApi.DeviceState.Active;
+        var speakers = new AudioDeviceInfo { Id = "speakers", State = active };
+        Assert.Empty(AudioDeviceService.PhysicalOutputs(Array.Empty<AudioDeviceInfo>()));
+        var filtered = AudioDeviceService.PhysicalOutputs(new[]
+        {
+            new AudioDeviceInfo { IsInput = true, State = active },
+            new AudioDeviceInfo { IsVirtual = true, State = active },
+            new AudioDeviceInfo { State = NAudio.CoreAudioApi.DeviceState.Disabled },
+            speakers
+        });
+        Assert.Same(speakers, Assert.Single(filtered));
         var service = new AudioDeviceService();
-
-        // Act
-        var devices = service.GetOutputDevices();
-
-        // Assert
-        Assert.NotNull(devices);
-        Assert.True(devices.Count > 0, "Should detect at least one audio output device");
+        Assert.All(service.GetOutputDevices(), d => Assert.False(d.IsVirtual || d.IsInput));
     }
 
     [Fact]

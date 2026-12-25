@@ -11,9 +11,9 @@ public sealed class FileLogService : ILogService
     private readonly object _disposeGate = new();
     private bool _disposed;
 
-    public FileLogService()
+    public FileLogService(string? logFolder = null)
     {
-        _logFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoundFXStudio", "Logs");
+        _logFolder = logFolder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoundFXStudio", "Logs");
         _channel = Channel.CreateUnbounded<LogEntry>(new UnboundedChannelOptions
         {
             SingleReader = true,

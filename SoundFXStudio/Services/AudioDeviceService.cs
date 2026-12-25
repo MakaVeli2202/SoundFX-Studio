@@ -8,8 +8,11 @@ public sealed class AudioDeviceService
 {
     public IReadOnlyList<AudioDeviceInfo> GetOutputDevices()
     {
-        return GetDevices(DataFlow.Render);
+        return PhysicalOutputs(GetAllOutputDevices());
     }
+
+    public static IReadOnlyList<AudioDeviceInfo> PhysicalOutputs(IEnumerable<AudioDeviceInfo> endpoints)
+        => endpoints.Where(d => !d.IsInput && !d.IsVirtual && d.State == DeviceState.Active).ToList();
 
     public IReadOnlyList<AudioDeviceInfo> GetInputDevices()
     {
@@ -196,8 +199,8 @@ public sealed class AudioDeviceService
         try
         {
             using var enumerator = new MMDeviceEnumerator();
-            var defaultDeviceId = enumerator.GetDefaultAudioEndpoint(flow, Role.Multimedia)?.ID;
-            var defaultCommunicationDeviceId = enumerator.GetDefaultAudioEndpoint(flow, Role.Communications)?.ID;
+            var defaultDeviceId = DefaultId(enumerator, flow, Role.Multimedia);
+            var defaultCommunicationDeviceId = DefaultId(enumerator, flow, Role.Communications);
             var deviceStates = DeviceState.Active;
 
             var devices = enumerator.EnumerateAudioEndPoints(flow, deviceStates)
@@ -211,7 +214,7 @@ public sealed class AudioDeviceService
                     IsDefault = string.Equals(device.ID, defaultDeviceId, StringComparison.OrdinalIgnoreCase),
                     IsDefaultCommunication = string.Equals(device.ID, defaultCommunicationDeviceId, StringComparison.OrdinalIgnoreCase),
                     IsInput = flow == DataFlow.Capture,
-                    IsVirtual = false,
+                    IsVirtual = IsVirtualDevice(device.FriendlyName),
                     State = device.State
                 })
                 .ToList();
@@ -222,6 +225,16 @@ public sealed class AudioDeviceService
         {
             return new List<AudioDeviceInfo>();
         }
+    }
+
+    private static string? DefaultId(MMDeviceEnumerator enumerator, DataFlow flow, Role role)
+    {
+        try
+        {
+            using var endpoint = enumerator.GetDefaultAudioEndpoint(flow, role);
+            return endpoint?.ID;
+        }
+        catch (System.Runtime.InteropServices.COMException) { return null; }
     }
 
     private static string DescribeState(DeviceState state)

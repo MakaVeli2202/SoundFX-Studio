@@ -16,7 +16,8 @@ namespace SoundFXStudio;
 
 public partial class App : Application
 {
-    private readonly FileLogService _logService = new();
+    private static readonly bool Reviewing = Environment.GetCommandLineArgs().Skip(1).SequenceEqual(new[] { "--review-screens" });
+    private readonly FileLogService _logService = new(Reviewing ? System.IO.Path.GetFullPath("review-logs") : null);
     private readonly ConfigService _configService;
     private TaskbarIcon? _trayIcon;
     private static readonly Mutex _singleInstanceMutex;
@@ -25,7 +26,7 @@ public partial class App : Application
 
     static App()
     {
-        _singleInstanceMutex = new Mutex(true, @"SoundFXStudio_SingleInstance", out _isFirstInstance);
+        _singleInstanceMutex = new Mutex(true, Reviewing ? null : @"SoundFXStudio_SingleInstance", out _isFirstInstance);
     }
 
     public static bool IsShuttingDown { get; private set; }
@@ -39,7 +40,12 @@ public partial class App : Application
 
     public App()
     {
-        _configService = new ConfigService(_logService);
+        _configService = new ConfigService(_logService, Reviewing ? System.IO.Path.GetFullPath("review-logs") : null);
+        if (Reviewing)
+        {
+            Exit += (_, _) => _logService.Dispose();
+            return;
+        }
         DispatcherUnhandledException += App_DispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += AppDomain_UnhandledException;
         TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
@@ -112,10 +118,11 @@ public partial class App : Application
 
     private async void App_Startup(object sender, StartupEventArgs e)
     {
-        if (e.Args is ["--review-screens"])
+        if (Reviewing)
         {
             try
             {
+                RequestShutdown();
                 ReviewScreens.Capture();
                 Shutdown(0);
             }
