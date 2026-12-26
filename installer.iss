@@ -1,7 +1,7 @@
 [Setup]
 UsePreviousTasks=no
 AppName=SoundFX Studio
-AppVersion=1.0.10
+AppVersion=1.0.11
 AppPublisher=SoundFX Studio
 AppId={{A2B3C4D5-E6F7-4812-9ABC-DEF012345678}
 DefaultDirName={autopf}\SoundFX Studio
@@ -84,7 +84,7 @@ begin
     Msg := 'SoundFX Studio ' + InstalledVer + ' is already installed.' + #13#10 + #13#10 +
            'Do you want to reinstall / upgrade it?' + #13#10 +
            '(Your sounds and settings will not be affected.)';
-    Result := (MsgBox(Msg, mbConfirmation, MB_YESNO) = IDYES);
+    if not WizardSilent then Result := (MsgBox(Msg, mbConfirmation, MB_YESNO) = IDYES);
   end;
 end;
 

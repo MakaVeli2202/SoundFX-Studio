@@ -57,10 +57,39 @@ internal static class ReviewScreens
             }
             window.PresetSummaryText.Text = "Clean voice";
             var hashes = new HashSet<string>();
-            foreach (var section in new[] { "Home", "Effects", "SoundLibrary", "LibrarySamples", "General", "Audio", "Keybinds", "Tools", "Calibration", "Advanced", "Editor" })
+            foreach (var section in new[] { "Home", "Effects", "SoundLibrary", "LibrarySamples", "General", "UpdateCurrent", "UpdateError", "UpdateAvailable", "UpdateProgress", "UpdateVerified", "UpdateCanceled", "Audio", "Keybinds", "Tools", "Calibration", "Advanced", "Editor" })
             {
                 var page = section == "LibrarySamples" ? "SoundLibrary" : section is "Home" or "Effects" or "SoundLibrary" ? section : "Settings";
-                if (section != "Editor")
+                if (section.StartsWith("Update"))
+                {
+                    if (state.SettingsSection != "General") throw new InvalidOperationException();
+                    var tag = section == "UpdateCurrent" ? "v1.0.10" : "v9.0.0";
+                    var json = System.Text.Json.JsonSerializer.Serialize(new {
+                        tag_name = tag, draft = false, prerelease = false,
+                        assets = new[] { new { name = "SoundFXStudio-Setup.exe", state = "uploaded", size = 123,
+                            digest = "sha256:" + new string('a',64),
+                            browser_download_url = $"https://github.com/MakaVeli2202/SoundFX-Studio/releases/download/{tag}/SoundFXStudio-Setup.exe" } }
+                    });
+                    window.CheckRelease = _ => Task.FromResult(Services.StudioUpdate.Parse(section == "UpdateError" ? "{}" : json));
+                    if (section == "UpdateCanceled") Click(window, "UpdateCancel");
+                    else if (section == "UpdateProgress") window.UpdateDisplay("Downloading v9.0.0 · 52%", "", true);
+                    else
+                    {
+                        if (section == "UpdateVerified")
+                        {
+                            window.Fetch = (_, _, _) => Task.FromResult(Path.GetTempFileName());
+                            window.UpdateAction.IsEnabled = true;
+                        }
+                        Click(window, "UpdateAction");
+                    }
+                    var expected = section switch {
+                        "UpdateCurrent" => "Up to date", "UpdateError" => "unavailable",
+                        "UpdateAvailable" => "9.0.0 available", "UpdateProgress" => "52%",
+                        "UpdateVerified" => "verified", _ => "Canceled"
+                    };
+                    if (!window.UpdateStatus.Text.Contains(expected)) throw new InvalidOperationException(section);
+                }
+                else if (section != "Editor")
                 {
                     if (section == "LibrarySamples")
                     {

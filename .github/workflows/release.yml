@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.428
+      - run: ./SoundFXStudio.Tests/Upgrade.Tests.ps1
       - run: dotnet test SoundFXStudio.Tests -c Release --logger trx
       - run: |
           if (!(Get-Command iscc -ErrorAction SilentlyContinue) -and !(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
@@ -29,7 +30,7 @@ jobs:
         run: |
           $p = Start-Process ./publish/SoundFXStudio.exe -ArgumentList '--review-screens' -PassThru
           if (!$p.WaitForExit(90000) -or $p.ExitCode -ne 0) { throw 'Screen test failed' }
-          if (@(Get-ChildItem screens/*.png).Count -ne 22) { throw 'Missing screens' }
+          if (@(Get-ChildItem screens/*.png).Count -ne 34) { throw 'Missing screens' }
           Compress-Archive screens/*.png screens.zip
           Compress-Archive publish/* SoundFXStudio-Portable.zip
           git archive --format=zip -o SoundFXStudio-Source.zip HEAD
@@ -40,8 +41,24 @@ jobs:
           if (!(Select-String -Quiet -Path installer.iss -Pattern "^AppVersion=$([regex]::Escape($version))$")) { throw 'Installer version mismatch' }
           $dir = Join-Path $env:RUNNER_TEMP 'SoundFXCheck'
           $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TASKS=',"/DIR=$dir")
-          $setup = Start-Process ./SoundFXStudio-Setup.exe -ArgumentList $argsList -Wait -PassThru
+          Invoke-WebRequest 'https://github.com/MakaVeli2202/SoundFX-Studio/releases/download/v1.0.10/SoundFXStudio-Setup.exe' -OutFile baseline.exe -TimeoutSec 300
+          if ((Get-FileHash baseline.exe).Hash -ne '62e6aeca2e91e7f1bb7b486b179eabb8f8ffeab7ea780a1610564175a78833bd') { throw 'Baseline mismatch' }
+          $setup = Start-Process ./baseline.exe -ArgumentList $argsList -Wait -PassThru
           if ($setup.ExitCode) { throw 'Install failed' }
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{A2B3C4D5-E6F7-4812-9ABC-DEF012345678}_is1'
+          if ((Get-ItemProperty $key).DisplayVersion -cne '1.0.10') { throw 'Baseline failed' }
+          $config = Join-Path $env:APPDATA 'SoundFXStudio/config.json'
+          New-Item $config -ItemType File -Force -Value '{"Settings":{"KeyboardWindowScale":1.25,"StartMinimized":true}}' | Out-Null
+          $before = (Get-FileHash $config).Hash
+          $target = $version
+          $parentId = 2147483647
+          $setup = Join-Path $env:RUNNER_TEMP upgrade.exe
+          Copy-Item ./SoundFXStudio-Setup.exe $setup
+          $hash = (Get-FileHash $setup).Hash
+          $size = (Get-Item $setup).Length
+          & ./SoundFXStudio/Upgrade.ps1
+          if ((Test-Path $setup) -or (Get-FileHash $config).Hash -ne $before -or (Get-ItemProperty $key).DisplayVersion -cne $version) { throw 'Upgrade failed' }
+          Write-Host "Verified 1.0.10 to $version with unchanged settings"
           Expand-Archive SoundFXStudio-Portable.zip portable-check
           Expand-Archive SoundFXStudio-Source.zip source-check
           if (!(Test-Path source-check/SoundFXStudio.sln)) { throw 'Source incomplete' }
@@ -73,6 +90,7 @@ jobs:
             **/*.trx
             review-error.txt
   release:
+    concurrency: soundfx-publication
     if: startsWith(github.ref, 'refs/tags/v')
     needs: verify
     permissions:
@@ -86,5 +104,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ($env:GITHUB_REF_NAME -notmatch '^v\d+\.\d+\.\d+$') { throw 'Invalid version' }
-          gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes SoundFXStudio-Setup.exe SoundFXStudio-Portable.zip SoundFXStudio-Source.zip screens.zip SHA256SUMS.txt
+          $tag = $env:GITHUB_REF_NAME
+          $repo = $env:GITHUB_REPOSITORY
+          if ($repo -cne 'MakaVeli2202/SoundFX-Studio' -or $tag -cnotmatch '^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$') { throw 'Invalid release' }
+          $files = @('SoundFXStudio-Setup.exe','SoundFXStudio-Portable.zip','SoundFXStudio-Source.zip','screens.zip','SHA256SUMS.txt')
+          gh release create $tag --repo $repo --verify-tag --draft --generate-notes --title "SoundFX Studio $tag"
+          if ($LASTEXITCODE) { throw 'Draft creation failed' }
+          gh release upload $tag @files --repo $repo
+          if ($LASTEXITCODE) { throw 'Upload failed' }
+          $id = $null
+          foreach ($attempt in 1..8) {
+            $releases = gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json
+            $drafts = @($releases | Where-Object { $_.draft -and $_.tag_name -ceq $tag })
+            if ($LASTEXITCODE -eq 0 -and $drafts.Count -eq 1) { $id = $drafts[0].id; break }
+            Start-Sleep -Seconds 5
+          }
+          if ($LASTEXITCODE -or !$id) { throw 'Draft lookup failed' }
+          $release = gh api "repos/$repo/releases/$id" | ConvertFrom-Json
+          if ($LASTEXITCODE -or !$release.draft -or $release.prerelease -or $release.tag_name -cne $tag -or $release.assets.Count -ne $files.Count) { throw 'Invalid draft' }
+          foreach ($file in $files) {
+            $assets = @($release.assets | Where-Object name -CEQ $file)
+            $digest = 'sha256:' + (Get-FileHash $file).Hash.ToLowerInvariant()
+            $bytes = (Get-Item $file).Length
+            if (!$bytes -or $assets.Count -ne 1 -or $assets[0].state -cne 'uploaded' -or $assets[0].size -ne $bytes -or $assets[0].digest -cne $digest) { throw "Invalid asset $file" }
+            Write-Host "$file $bytes $digest"
+          }
+          $latest = gh api "repos/$repo/releases/latest" --jq .tag_name
+          if ($LASTEXITCODE -or !$latest -or [version]$latest.Substring(1) -ge [version]$tag.Substring(1)) { throw 'Refusing rollback' }
+          gh api -X PATCH "repos/$repo/releases/$id" -F draft=false -f make_latest=true --silent
+          if ($LASTEXITCODE) { throw 'Publication failed' }

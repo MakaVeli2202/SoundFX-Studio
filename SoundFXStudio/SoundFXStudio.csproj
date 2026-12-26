@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>1.0.10</Version>
+    <Version>1.0.11</Version>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -45,4 +45,7 @@
     <PackageReference Include="NAudio.Wasapi" Version="2.3.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Upgrade.ps1" LogicalName="Upgrade.ps1" />
+  </ItemGroup>
 </Project>

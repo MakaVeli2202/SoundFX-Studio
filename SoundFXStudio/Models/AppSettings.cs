@@ -7,6 +7,7 @@ public class AppSettings : ObservableObject
     [System.Text.Json.Serialization.JsonExtensionData]
     public System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>? AdditionalData { get; set; }
 
+    public bool CheckAtStartup { get; set; }
     private string _inputDeviceId = string.Empty;
     private string _outputDeviceId = string.Empty;
     private string _playbackDeviceId = string.Empty;

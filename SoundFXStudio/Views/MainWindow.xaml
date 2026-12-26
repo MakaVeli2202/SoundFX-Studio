@@ -1643,6 +1643,14 @@
                                         <TextBlock Foreground="#B9CBE3" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,16"
                                                    Text="Choose how SoundFX opens and how large the keyboard appears."/>
 
+                                        <DockPanel Margin="0,0,0,10">
+                                            <Button x:Name="UpdateAction" DockPanel.Dock="Right" Click="UpdateAction_Click" Padding="10,5" VerticalAlignment="Center"/>
+                                            <Button x:Name="UpdateCancel" DockPanel.Dock="Right" Content="Cancel" Click="UpdateCancel_Click" Margin="0,0,6,0" Padding="8,5" VerticalAlignment="Center"/>
+                                            <StackPanel>
+                                                <TextBlock x:Name="UpdateStatus" Foreground="#00D4FF" FontSize="14" TextWrapping="Wrap"/>
+                                                <CheckBox x:Name="AutoUpdate" Content="Check at startup" Click="AutoUpdate_Click" Foreground="#DDEAFF" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </DockPanel>
                                         <Border Background="#ED19293E" BorderBrush="#334A647F" BorderThickness="1"
                                             CornerRadius="12" Padding="18,16">
                                             <StackPanel>

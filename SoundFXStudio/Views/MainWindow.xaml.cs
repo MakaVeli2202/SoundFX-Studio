@@ -50,9 +50,13 @@ public partial class MainWindow : Window
     {
         _logService = logService;
         InitializeComponent();
+        UpdateDisplay("Stable releases");
         if (reviewOnly) return;
+        Closed += (_, _) => { operation?.Cancel(); DiscardUpdate(); };
         DataContext = new MainViewModel(logService);
         Loaded += MainWindow_Loaded;
+        AutoUpdate.IsChecked = ViewModel.Settings.CheckAtStartup;
+        if (AutoUpdate.IsChecked == true) UpdateAction_Click(this, new RoutedEventArgs());
         Closed += MainWindow_Closed;
         PreviewKeyDown += MainWindow_PreviewKeyDown;
         PreviewKeyUp += MainWindow_PreviewKeyUp;

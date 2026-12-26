@@ -114,7 +114,9 @@ function Start-ElevatedRerun {
 
     $argumentList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$self`"") + $Tokens
     $style = if ($Silent) { 'Hidden' } else { 'Normal' }
-    $null = Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle $style -ArgumentList $argumentList
+    $child = Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle $style -ArgumentList $argumentList -PassThru
+    if (!$child.WaitForExit(900000)) { throw 'Elevated installer timed out.' }
+    exit $child.ExitCode
     Write-Host ''
     Write-Ok  'Reopened as administrator in a new window.'
     Write-Dim 'This window can be closed.'
@@ -296,10 +298,16 @@ function Get-AppInstall {
 
 function Get-LatestRelease {
     try {
-        $release = Invoke-RestMethod -Uri "$script:ApiBase/releases/latest" -Headers @{ 'User-Agent' = 'SoundFXStudio-Installer' } -UseBasicParsing
+        $release = Invoke-RestMethod -Uri "$script:ApiBase/releases/latest" -TimeoutSec 30 -MaximumRedirection 0 -Headers @{ 'User-Agent' = 'SoundFXStudio-Installer' } -UseBasicParsing
         $tag = [string]$release.tag_name
-        if (-not $tag) { return $null }
-        $asset = $release.assets | Where-Object { $_.name -eq $script:AssetName } | Select-Object -First 1
+        if ($release.draft -isnot [bool] -or $release.prerelease -isnot [bool] -or $release.draft -or $release.prerelease -or
+            $tag -cnotmatch '^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}\z') { return $null }
+        $assets = @($release.assets | Where-Object { $_.name -ceq $script:AssetName })
+        if ($assets.Count -ne 1) { return $null }
+        $asset = $assets[0]
+        if ($asset.state -cne 'uploaded' -or $asset.browser_download_url -cne "https://github.com/$script:Repo/releases/download/$tag/$script:AssetName" -or
+            $asset.digest -cnotmatch '^sha256:[a-f0-9]{64}\z' -or ($asset.size -isnot [int] -and $asset.size -isnot [long]) -or
+            $asset.size -le 0 -or $asset.size -gt 256MB) { return $null }
         return [pscustomobject]@{
             Tag     = $tag.Trim().TrimStart('v', 'V')
             Url     = $asset.browser_download_url
@@ -347,10 +355,8 @@ function Save-Release {
     param([pscustomobject]$Release)
 
     $url = $Release.Url
-    if (-not $url) { $url = $script:DownloadUrl }
-    $target = Join-Path $env:TEMP $script:AssetName
-    if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue }
-
+    $target = Join-Path $env:TEMP ("SoundFX-" + [guid]::NewGuid() + ".exe")
+    try {
     [System.Net.ServicePointManager]::SecurityProtocol =
         [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
 
@@ -361,13 +367,14 @@ function Save-Release {
     $request.ReadWriteTimeout = 120000
     $response = $request.GetResponse()
     try {
-        $expected = [int64]$response.ContentLength
+        $expected = [int64]$Release.Size
         $stream = $response.GetResponseStream()
         $file = [System.IO.File]::Create($target)
         try {
             $buffer = New-Object byte[] 262144
             $have = 0L
             while (($read = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
+                if ($have + $read -gt $expected) { throw 'Oversized installer.' }
                 $file.Write($buffer, 0, $read)
                 $have += $read
                 $percent = if ($expected -gt 0) { [int][Math]::Min(99, [Math]::Floor(100 * $have / $expected)) } else { 0 }
@@ -381,7 +388,12 @@ function Save-Release {
 
     Write-ProgressBar -Percent 100 -Message 'download complete'
     Write-Host ''
+    if ($have -ne $expected) { throw 'Incomplete installer.' }
     return $target
+    } catch {
+        Remove-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue
+        throw
+    }
 }
 
 function Install-Release {
@@ -412,27 +424,25 @@ function Install-Release {
     }
 
     if ($release.Digest -notmatch "^sha256:[a-f0-9]{64}$") { throw "Missing SHA256 release digest." }
+    if ($installed -and [version]$installed.Version -gt [version]$release.Tag) { throw 'Downgrade refused.' }
+    if (Get-Process -Name SoundFXStudio -ErrorAction SilentlyContinue) { throw 'Exit SoundFX before upgrading.' }
     $setup = Save-Release -Release $release
-    if (-not (Test-Path -LiteralPath $setup)) { throw 'The setup file could not be downloaded.' }
-
-    if ("sha256:$((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash)" -ne $release.Digest) {
-        throw "Installer digest mismatch."
-    }
-    Stop-AppIfRunning
-    $process = Start-Process -FilePath $setup -PassThru -ArgumentList @(
-        '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CLOSEAPPLICATIONS'
-    )
-    Write-ActivityBar -Process $process -Message 'Installing'
-    $exit = $process.ExitCode
-    Remove-Item -LiteralPath $setup -Force -ErrorAction SilentlyContinue
-
-    if ($exit -ne 0 -and $exit -ne 5) {
-        throw "Setup failed with exit code $exit. Close $($script:AppName) and any Voicemeeter window, then try again."
-    }
-
-    if (-not (Test-Path -LiteralPath $script:AppExe)) {
-        throw "Setup finished but $($script:AppExe) is missing - the install did not complete."
-    }
+    try {
+        $lock = [IO.File]::OpenRead($setup)
+        try {
+            if ($lock.Length -ne $release.Size -or "sha256:$((Get-FileHash -LiteralPath $setup).Hash)" -ne $release.Digest) {
+                throw 'Installer verification failed.'
+            }
+            $process = Start-Process -FilePath $setup -PassThru -ArgumentList @(
+                '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/NOCLOSEAPPLICATIONS','/TASKS='
+            )
+            if (!$process.WaitForExit(300000)) { throw 'Setup timed out.' }
+            $actual = Get-AppInstall
+            if ($process.ExitCode -ne 0 -or !$actual.Key -or $actual.Version -cne $release.Tag) {
+                throw "Setup failed verification. Exit $($process.ExitCode), expected $($release.Tag), found $($actual.Version)."
+            }
+        } finally { $lock.Dispose() }
+    } finally { Remove-Item -LiteralPath $setup -Force -ErrorAction SilentlyContinue }
 
     Write-Ok "$($script:AppName) v$($release.Tag) installed to $($script:AppFolder)"
     return $true
