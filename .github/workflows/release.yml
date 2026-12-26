@@ -29,7 +29,7 @@ jobs:
         run: |
           $p = Start-Process ./publish/SoundFXStudio.exe -ArgumentList '--review-screens' -PassThru
           if (!$p.WaitForExit(90000) -or $p.ExitCode -ne 0) { throw 'Screen test failed' }
-          if (@(Get-ChildItem screens/*.png).Count -ne 16) { throw 'Missing screens' }
+          if (@(Get-ChildItem screens/*.png).Count -ne 22) { throw 'Missing screens' }
           Compress-Archive screens/*.png screens.zip
           Compress-Archive publish/* SoundFXStudio-Portable.zip
           git archive --format=zip -o SoundFXStudio-Source.zip HEAD

@@ -53,9 +53,29 @@
             <DoubleAnimation Storyboard.TargetName="ShellGlow" Storyboard.TargetProperty="Opacity" From="0.14" To="0.24" Duration="0:0:3.4"/>
         </Storyboard>
 
+        <Style x:Key="StudioCard" TargetType="Border">
+            <Setter Property="Background" Value="#17253A"/>
+            <Setter Property="BorderBrush" Value="#344B67"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="Padding" Value="20,17"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+        <Style x:Key="StudioLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#73E1FF"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="StudioHint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#BED0E7"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
         <Style x:Key="GlassPanel" TargetType="Border">
             <Setter Property="CornerRadius" Value="22"/>
-            <Setter Property="Background" Value="#85141E2D"/>
+            <Setter Property="Background" Value="#F0111C2D"/>
             <Setter Property="BorderBrush" Value="#334A647F"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="0"/>
@@ -72,11 +92,11 @@
         </LinearGradientBrush>
 
         <Style x:Key="RoundButton" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Foreground" Value="{StaticResource UiTextBrush}"/>
+            <Setter Property="Foreground" Value="#061529"/>
             <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Height" Value="40"/>
-            <Setter Property="MinWidth" Value="132"/>
+            <Setter Property="MinWidth" Value="120"/>
             <Setter Property="Padding" Value="16,0"/>
             <Setter Property="Margin" Value="0,0,10,0"/>
             <Setter Property="Background" Value="{StaticResource AccentBlueBrush}"/>
@@ -582,7 +602,7 @@
                     MinHeight="420"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                    Margin="308,82,40,70">
+                    Margin="308,76,34,35">
                 <Border.Style>
                     <Style TargetType="Border" BasedOn="{StaticResource GlassPanel}">
                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -620,11 +640,11 @@
 
                             <Button x:Name="OpenKeyboardOverlayButton"
                                     Style="{StaticResource ActionButtonStyle}"
-                                    Width="220"
-                                    Height="48"
+                                    Width="276"
+                                    Height="54"
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Top"
-                                    Margin="36,488,0,0"
+                                    Margin="51,417,0,0"
                                     AutomationProperties.Name="Open Keyboard"
                                     AutomationProperties.AutomationId="OpenKeyboardButton"
                                     Click="OpenKeyboardWindowButton_Click"
@@ -660,11 +680,11 @@
                             </Button>
 
                             <Border x:Name="OpenKeyboardLedRing"
-                                    Width="220"
-                                    Height="48"
+                                    Width="276"
+                                    Height="54"
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Top"
-                                    Margin="36,488,0,0"
+                                    Margin="51,417,0,0"
                                     CornerRadius="12"
                                     BorderThickness="2"
                                     IsHitTestVisible="False"
@@ -723,14 +743,14 @@
                                                     <Border Width="42" Height="42" CornerRadius="12"
                                                             Background="#1A00D4FF" BorderBrush="#3300D4FF" BorderThickness="1"
                                                             VerticalAlignment="Center">
-                                                        <TextBlock Text="&#xE8F1;" FontFamily="Segoe Fluent Icons" FontSize="17"
+                                                        <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="17"
                                                                    Foreground="#00D4FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center">
                                                         <TextBlock Text="Browse sounds" Foreground="#F7FAFF" FontSize="14.5" FontWeight="SemiBold"/>
-                                                        <TextBlock Text="Search, filter, and jump straight to a sound." Foreground="#8EA2C0" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="Search, filter, and jump straight to a sound." Foreground="#8EA2C0" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="2" Text="&#xE76B;" FontFamily="Segoe Fluent Icons" FontSize="13" Foreground="#5B6C84" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#A5C0DD" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </Border>
                                         </Grid>
@@ -774,14 +794,14 @@
                                                     <Border Width="42" Height="42" CornerRadius="12"
                                                             Background="#1A00D4FF" BorderBrush="#334A647F" BorderThickness="1"
                                                             VerticalAlignment="Center">
-                                                        <TextBlock Text="&#xEC4A;" FontFamily="Segoe Fluent Icons" FontSize="17"
+                                                        <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="17"
                                                                    Foreground="#00D4FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center">
                                                         <TextBlock Text="Voice changer" Foreground="#F7FAFF" FontSize="14.5" FontWeight="SemiBold"/>
-                                                        <TextBlock Text="Adjust your voice workflow and monitor status." Foreground="#8EA2C0" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="Adjust your voice workflow and monitor status." Foreground="#8EA2C0" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="2" Text="&#xE76B;" FontFamily="Segoe Fluent Icons" FontSize="13" Foreground="#5B6C84" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#A5C0DD" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </Border>
                                         </Grid>
@@ -825,14 +845,14 @@
                                                     <Border Width="42" Height="42" CornerRadius="12"
                                                             Background="#1A7B3FFF" BorderBrush="#337B3FFF" BorderThickness="1"
                                                             VerticalAlignment="Center">
-                                                        <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons" FontSize="17"
+                                                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17"
                                                                    Foreground="#7B3FFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center">
                                                         <TextBlock Text="Settings" Foreground="#F7FAFF" FontSize="14.5" FontWeight="SemiBold"/>
-                                                        <TextBlock Text="Tune devices, routing, and hotkeys when needed." Foreground="#8EA2C0" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="Tune devices, routing, and hotkeys when needed." Foreground="#8EA2C0" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="2" Text="&#xE76B;" FontFamily="Segoe Fluent Icons" FontSize="13" Foreground="#5B6C84" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#A5C0DD" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </Border>
                                         </Grid>
@@ -854,7 +874,7 @@
             <!-- Effects Page -->
             <Border HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                    Margin="308,82,40,70">
+                    Margin="308,76,34,35">
                 <Border.Style>
                     <Style TargetType="Border" BasedOn="{StaticResource GlassPanel}">
                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -898,9 +918,9 @@
                                 Padding="14,12"
                                 MinWidth="280">
                             <StackPanel>
-                                <TextBlock Text="SIGNAL FLOW" Foreground="#00D4FF" FontSize="10.5" FontWeight="Bold"/>
+                                <TextBlock Text="SIGNAL FLOW" Foreground="#00D4FF" FontSize="13" FontWeight="Bold"/>
                                 <TextBlock Text="Microphone → Voice Changer → Output" Foreground="#F7FAFF" FontSize="13.5" FontWeight="SemiBold" Margin="0,4,0,0"/>
-                                <TextBlock Text="Keep the input and output paths aligned before you start processing." Foreground="#8EA2C0" FontSize="11.5" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="Check both devices before starting." Foreground="#8EA2C0" FontSize="11.5" Margin="0,6,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -919,17 +939,17 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                <TextBlock Text="INPUT DEVICE" Foreground="#00D4FF" FontSize="10.5" FontWeight="Bold"/>
+                                <TextBlock Text="INPUT DEVICE" Foreground="#00D4FF" FontSize="13" FontWeight="Bold"/>
                                 <TextBlock Text="{Binding CurrentInputDevice, FallbackValue='No input device selected'}" Foreground="#F7FAFF" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Margin="10,0,10,0">
-                                <TextBlock Text="PROCESSING STATUS" Foreground="#00D4FF" FontSize="10.5" FontWeight="Bold"/>
-                                <TextBlock x:Name="VoiceChangerSummaryText" Text="Ready to start" Foreground="#22C55E" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                <TextBlock Text="PROCESSING STATUS" Foreground="#00D4FF" FontSize="13" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding Text, ElementName=VoiceChangerStatus}" Foreground="{Binding Foreground, ElementName=VoiceChangerStatus}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,0"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Margin="10,0,0,0">
-                                <TextBlock Text="OUTPUT DEVICE" Foreground="#00D4FF" FontSize="10.5" FontWeight="Bold"/>
+                                <TextBlock Text="OUTPUT DEVICE" Foreground="#00D4FF" FontSize="13" FontWeight="Bold"/>
                                 <TextBlock Text="{Binding CurrentOutputDevice, FallbackValue='No output device selected'}" Foreground="#F7FAFF" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Grid>
@@ -951,40 +971,40 @@
                             <StackPanel>
                                 <Border Background="#161E31" BorderBrush="#2C476A" BorderThickness="1" CornerRadius="12" Padding="10,8" Margin="0,0,0,12">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE7BF;" FontFamily="Segoe Fluent Icons" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock Text="PRIMARY CONTROLS" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="PRIMARY CONTROLS" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
-                                <TextBlock Text="Start or stop the real-time pipeline and monitor what your team hears." Foreground="#A1B2D2" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                                <TextBlock Text="Start or stop the real-time pipeline and monitor what your team hears." Foreground="#BDCEE5" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,14"/>
 
                                 <Button x:Name="VoiceChangerToggleBtn"
                                         Content="Start Voice Changer"
                                         Height="38"
                                         HorizontalAlignment="Left"
                                         Padding="18,0"
-                                        Background="{StaticResource AccentBlueBrush}"
+                                        Background="#075578"
                                         BorderBrush="{StaticResource BorderAccentBrush}"
                                         Foreground="White"
                                         BorderThickness="1"
                                         Cursor="Hand"
-                                        FontSize="12"
+                                        FontSize="14"
                                         FontWeight="SemiBold"
                                         AutomationProperties.Name="Start Voice Changer"/>
 
                                 <Border Margin="0,12,0,0" Background="#1AFFFFFF" CornerRadius="8" Padding="10,6" HorizontalAlignment="Left">
                                     <StackPanel Orientation="Horizontal">
                                         <Border x:Name="VoiceChangerStatusDot" Width="8" Height="8" CornerRadius="4" Background="#E85555" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock x:Name="VoiceChangerStatus" Text="Stopped" Foreground="#E85555" FontSize="12" FontWeight="Bold"/>
+                                        <TextBlock x:Name="VoiceChangerStatus" Text="Stopped" Foreground="#E85555" FontSize="14" FontWeight="Bold"/>
                                     </StackPanel>
                                 </Border>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                                    <TextBlock Text="&#xE7C1;" FontFamily="Segoe Fluent Icons" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="MONITOR" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE95B;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="MONITOR" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <TextBlock Text="Preview the route your team receives while you talk." Foreground="#A1B2D2" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <TextBlock Text="Preview the route your team receives while you talk." Foreground="#BDCEE5" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                 <Button x:Name="TeamMonitorToggleBtn"
-                                        Content="Hear What People Hear"
+                                        Content="Monitor output"
                                         Height="34"
                                         HorizontalAlignment="Left"
                                         Padding="14,0"
@@ -1000,7 +1020,7 @@
                                 <Border Margin="0,10,0,0" Background="#1AFFFFFF" CornerRadius="8" Padding="10,6" HorizontalAlignment="Left">
                                     <StackPanel Orientation="Horizontal">
                                         <Border x:Name="TeamMonitorStatusDot" Width="8" Height="8" CornerRadius="4" Background="#98A0C0" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock x:Name="TeamMonitorStatus" Text="Off" Foreground="#98A0C0" FontSize="11" FontWeight="Bold"/>
+                                        <TextBlock x:Name="TeamMonitorStatus" Text="Off" Foreground="#98A0C0" FontSize="13" FontWeight="Bold"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -1016,19 +1036,19 @@
                             <StackPanel>
                                 <Border Background="#161E31" BorderBrush="#2C476A" BorderThickness="1" CornerRadius="12" Padding="10,8" Margin="0,0,0,10">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xEC4A;" FontFamily="Segoe Fluent Icons" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock Text="EFFECT CONTROLS" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="EFFECT CONTROLS" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
-                                <TextBlock Text="Choose a preset, then fine-tune the pitch and formant to match your voice." Foreground="{StaticResource TextMutedBrush}" FontSize="10.5" Margin="0,0,0,6"/>
+                                <TextBlock Text="Select a preset, then adjust pitch and formant." Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,0,0,6"/>
 
-                                <ComboBox x:Name="VoiceChangerPresetCombo"
+                                <ComboBox AutomationProperties.Name="Voice preset" x:Name="VoiceChangerPresetCombo"
                                           Height="30"
                                           HorizontalAlignment="Stretch"
                                           Background="#122036"
                                           BorderBrush="#334A647F"
                                           Foreground="White"
-                                          FontSize="12"
+                                          FontSize="14"
                                           BorderThickness="1"
                                           Padding="6,1"
                                           Margin="0,0,0,4"
@@ -1036,10 +1056,10 @@
                                 <TextBlock x:Name="PresetSummaryText" Foreground="{StaticResource TextMutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,14"/>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <TextBlock Text="&#xE790;" FontFamily="Segoe Fluent Icons" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="PITCH" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE74A;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="PITCH" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <TextBlock Text="Shift voice pitch in semitones." Foreground="{StaticResource TextMutedBrush}" FontSize="10.5" Margin="0,0,0,4"/>
+                                <TextBlock Text="Shift voice pitch in semitones." Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,0,0,4"/>
                                 <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -1056,15 +1076,15 @@
                                             VerticalAlignment="Center"
                                             Margin="0,0,8,0"/>
                                     <Border Grid.Column="1" Background="#1AFFFFFF" CornerRadius="5" Padding="8,3">
-                                        <TextBlock x:Name="PitchValueText" Text="0.0 st" Foreground="White" FontSize="11" FontWeight="Bold" MinWidth="40" TextAlignment="Center"/>
+                                        <TextBlock x:Name="PitchValueText" Text="0.0 st" Foreground="White" FontSize="13" FontWeight="Bold" MinWidth="40" TextAlignment="Center"/>
                                     </Border>
                                 </Grid>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <TextBlock Text="&#xE7F4;" FontFamily="Segoe Fluent Icons" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="FORMANT" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="FORMANT" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <TextBlock Text="Adjust the voice character without touching pitch." Foreground="{StaticResource TextMutedBrush}" FontSize="10.5" Margin="0,0,0,4"/>
+                                <TextBlock Text="Adjust the voice character without touching pitch." Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,0,0,4"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -1079,7 +1099,7 @@
                                             VerticalAlignment="Center"
                                             Margin="0,0,8,0"/>
                                     <Border Grid.Column="1" Background="#1AFFFFFF" CornerRadius="5" Padding="8,3">
-                                        <TextBlock x:Name="FormantValueText" Text="1.00x" Foreground="White" FontSize="11" FontWeight="Bold" MinWidth="40" TextAlignment="Center"/>
+                                        <TextBlock x:Name="FormantValueText" Text="1.00x" Foreground="White" FontSize="13" FontWeight="Bold" MinWidth="40" TextAlignment="Center"/>
                                     </Border>
                                 </Grid>
                             </StackPanel>
@@ -1092,7 +1112,7 @@
                     <Border
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                    Margin="308,82,40,70">
+                    Margin="308,76,34,35">
                 <Border.Style>
                     <Style TargetType="Border" BasedOn="{StaticResource GlassPanel}">
                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -1142,15 +1162,15 @@
                                         Style="{StaticResource RoundButton}"
                                         Margin="0,0,8,0"
                                         Command="{Binding AddSoundCommand}"/>
-                                <Button Content="&#x1F310; URL"
+                                <Button Content="From URL"
                                         Style="{StaticResource RoundButtonSecondary}"
                                         Margin="0,0,8,0"
                                         Command="{Binding AddSoundFromUrlCommand}"/>
-                                <Button Content="&#x1F3A4; Mic"
+                                <Button Content="Record"
                                         Style="{StaticResource RoundButtonSecondary}"
                                         Margin="0,0,8,0"
                                         Click="LibraryMicButton_Click"/>
-                                <Button Content="&#x1F5D1; Delete"
+                                <Button Content="Delete"
                                         Style="{StaticResource RoundButtonDanger}"
                                         Command="{Binding DeleteMarkedSoundsCommand}"/>
                             </WrapPanel>
@@ -1162,22 +1182,14 @@
                                         VerticalAlignment="Center"
                                         ToolTip="Master volume for all sound playback (percent)"/>
                                 <TextBlock Text="{Binding MasterVolumePercent, StringFormat='{}{0:0}%'}"
-                                           Foreground="#00D4FF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="7,0,0,0"/>
-                                <Button Content="&#x2696; Equalize"
+                                           Foreground="#00D4FF" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" Margin="7,0,0,0"/>
+                                <Button Content="Equalize"
                                         Style="{StaticResource RoundButtonSecondary}"
                                         Command="{Binding EqualizeSoundsCommand}"
                                         Margin="10,0,0,0"
                                         ToolTip="Analyze every sound and set each gain so they all play at the same loudness"/>
                             </StackPanel>
 
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Background="#152137" BorderBrush="#2C476A" BorderThickness="1" CornerRadius="999" Padding="12,5" Margin="0,0,8,0">
-                                    <TextBlock Text="{Binding Sounds.Count, StringFormat='{}{0} sounds'}" Foreground="#DDE7F8" FontSize="11" FontWeight="SemiBold"/>
-                                </Border>
-                                <Border Background="#152137" BorderBrush="#2C476A" BorderThickness="1" CornerRadius="999" Padding="12,5">
-                                    <TextBlock Text="{Binding SoundsView.Count, StringFormat='{}{0} visible'}" Foreground="#8EA2C0" FontSize="11"/>
-                                </Border>
-                            </StackPanel>
                         </Grid>
                     </Border>
 
@@ -1192,11 +1204,11 @@
 
                             <Border Background="#0E182A" CornerRadius="12" BorderBrush="#2C476A" BorderThickness="1" Padding="0">
                                 <Grid>
-                                    <TextBlock Text="&#x1F50D;" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="&#x1F50D;" FontSize="14" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{StaticResource TextMutedBrush}"/>
                                     <TextBox x:Name="LibrarySearchBox"
-                                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Search sounds" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                              Background="Transparent" BorderThickness="0"
-                                             Foreground="White" FontSize="12" CaretBrush="White"
+                                             Foreground="White" FontSize="14" CaretBrush="White"
                                              VerticalAlignment="Center"
                                              Margin="30,0,8,0">
                                         <TextBox.Style>
@@ -1211,7 +1223,7 @@
                                             </Style>
                                         </TextBox.Style>
                                     </TextBox>
-                                    <TextBlock Text="Search sounds..." Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                    <TextBlock Text="Search sounds..." Foreground="{StaticResource TextMutedBrush}" FontSize="14"
                                                VerticalAlignment="Center" Margin="30,0,0,0" IsHitTestVisible="False">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
@@ -1230,7 +1242,7 @@
                             <ComboBox Grid.Column="1"
                                       Width="180"
                                       Margin="12,0,0,0"
-                                      ItemsSource="{Binding Categories}"
+                                      AutomationProperties.Name="Sound category" ItemsSource="{Binding Categories}"
                                       DisplayMemberPath="Name"
                                       SelectedValuePath="Name"
                                       SelectedValue="{Binding SelectedCategoryFilter, Mode=TwoWay}"/>
@@ -1245,6 +1257,22 @@
                     </Border>
 
                     <!-- TILES - MyBoard 3D keycap style -->
+                    <Border Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="40,30" IsHitTestVisible="False">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource StudioCard}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasItems, ElementName=SoundTiles}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource StudioLabel}" FontSize="20" TextAlignment="Center" Text="No sounds to show"/>
+                            <TextBlock Style="{StaticResource StudioHint}" Margin="0" Text="Add a sound, or clear your search and filters."/>
+                        </StackPanel>
+                    </Border>
                     <ScrollViewer Grid.Row="3"
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled"
@@ -1289,7 +1317,7 @@
                             </Style>
                         </ScrollViewer.Resources>
 
-                        <ItemsControl ItemsSource="{Binding SoundsView}">
+                        <ItemsControl x:Name="SoundTiles" ItemsSource="{Binding SoundsView}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel Orientation="Horizontal"/>
@@ -1379,7 +1407,7 @@
                                                     </TextBlock>
                                                     <TextBlock Text="{Binding Category}"
                                                                Foreground="#9CEBFF"
-                                                               FontSize="10.5"
+                                                               FontSize="13"
                                                                Margin="0,2,0,0">
                                                         <TextBlock.Effect>
                                                             <DropShadowEffect Color="#000000" BlurRadius="4" ShadowDepth="1" Opacity="0.9"/>
@@ -1396,8 +1424,8 @@
                                                         BorderBrush="#00D4FF"
                                                         BorderThickness="1">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE765;" FontFamily="Segoe Fluent Icons" FontSize="10" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                        <TextBlock Text="{Binding AssignedKeyLabel, TargetNullValue='+ key'}" Foreground="#DDEAFF" FontSize="10.5" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="&#xE765;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="{Binding AssignedKeyLabel, TargetNullValue='+ key'}" Foreground="#DDEAFF" FontSize="13" FontWeight="SemiBold"/>
                                                     </StackPanel>
                                                 </Border>
                                             </Grid>
@@ -1408,7 +1436,7 @@
                                                          BorderBrush="#2A2A4E"
                                                          BorderThickness="1"
                                                          Foreground="White"
-                                                         FontSize="12"
+                                                         FontSize="14"
                                                          HasDropShadow="True">
                                                 <ContextMenu.Resources>
                                                     <Style TargetType="MenuItem">
@@ -1456,7 +1484,7 @@
                         <Border
                         HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                        Margin="308,82,40,70">
+                        Margin="308,76,34,35">
                 <Border.Style>
                     <Style TargetType="Border" BasedOn="{StaticResource GlassPanel}">
                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -1474,7 +1502,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- ═══ SETTINGS SECTION RAIL ═══ -->
-                        <Border Grid.Column="0" Background="#8C0C1424" BorderBrush="#1B3157"
+                        <Border Grid.Column="0" Background="#EB0D1626" BorderBrush="#1B3157"
                                 BorderThickness="1" CornerRadius="18" Margin="14,14,8,14">
                             <StackPanel Margin="12">
                                 <TextBlock Text="SETTINGS"
@@ -1482,8 +1510,6 @@
                                            FontSize="20"
                                            FontWeight="Bold"
                                            Margin="10,8,0,14"/>
-                                <TextBlock Text="Tune audio routing, hotkeys and general behavior."
-                                           Foreground="#9CB0CB" FontSize="12.5" TextWrapping="Wrap" Margin="10,0,6,14"/>
 
                                 <Button x:Name="SettingsSectionGeneralButton" Tag="General" Click="SettingsSectionButton_Click">
                                     <Button.Style>
@@ -1498,8 +1524,8 @@
                                         </Style>
                                     </Button.Style>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE8A5;" FontFamily="Segoe Fluent Icons" FontSize="13" Width="26" VerticalAlignment="Center"/>
-                                        <TextBlock Text="General" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="26" VerticalAlignment="Center"/>
+                                        <TextBlock Text="General" FontSize="14" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
@@ -1516,8 +1542,8 @@
                                         </Style>
                                     </Button.Style>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE8D6;" FontFamily="Segoe Fluent Icons" FontSize="13" Width="26" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Audio" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="26" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Audio" FontSize="14" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
@@ -1534,8 +1560,8 @@
                                         </Style>
                                     </Button.Style>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE765;" FontFamily="Segoe Fluent Icons" FontSize="13" Width="26" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Keybinds" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE765;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="26" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Keybinds" FontSize="14" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
@@ -1552,15 +1578,49 @@
                                         </Style>
                                     </Button.Style>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE7C4;" FontFamily="Segoe Fluent Icons" FontSize="13" Width="26" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Tools" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="26" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Tools" FontSize="14" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="SettingsSectionCalibrationButton" Tag="Calibration" Click="SettingsSectionButton_Click">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingsSectionButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SettingsSection}" Value="Calibration">
+                                                    <Setter Property="Background" Value="#2A00D4FF"/>
+                                                    <Setter Property="BorderBrush" Value="#00D4FF"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="26" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Calibration" FontSize="14" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="SettingsSectionAdvancedButton" Tag="Advanced" Click="SettingsSectionButton_Click">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingsSectionButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SettingsSection}" Value="Advanced">
+                                                    <Setter Property="Background" Value="#2A00D4FF"/>
+                                                    <Setter Property="BorderBrush" Value="#00D4FF"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="26" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Advanced" FontSize="14" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
                         </Border>
 
                         <!-- ═══ SETTINGS CONTENT ═══ -->
-                        <Border Grid.Column="1" Background="#8C0C1424" BorderBrush="#1B3157"
+                        <Border Grid.Column="1" Background="#EB0D1626" BorderBrush="#1B3157"
                             BorderThickness="1" CornerRadius="18" Margin="8,14,14,14">
                             <Grid>
 
@@ -1578,32 +1638,31 @@
                                     </Border.Style>
                                     <StackPanel Margin="24">
                                         <TextBlock x:Name="SettingsGeneralHeader"
-                                                   Text="GENERAL" Foreground="#00D4FF" FontSize="16" FontWeight="Bold"
+                                                   Text="GENERAL" Foreground="#00D4FF" FontSize="21" FontWeight="Bold"
                                                    Margin="0,0,0,4"/>
-                                        <TextBlock Foreground="#7F899C" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
-                                                   Text="Startup and app behavior."/>
+                                        <TextBlock Foreground="#B9CBE3" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,16"
+                                                   Text="Choose how SoundFX opens and how large the keyboard appears."/>
 
-                                        <Border Background="#B4141E2D" BorderBrush="#334A647F" BorderThickness="1"
+                                        <Border Background="#ED19293E" BorderBrush="#334A647F" BorderThickness="1"
                                             CornerRadius="12" Padding="18,16">
                                             <StackPanel>
+                                            <TextBlock Style="{StaticResource StudioLabel}" Text="At startup"/>
                                                 <CheckBox x:Name="ShowWizardOnStartupCheck"
                                                           Content="Show setup wizard on startup"
                                                           IsChecked="{Binding Settings.ShowSetupWizardOnStartup, Mode=TwoWay}"
-                                                          Foreground="#DDEAFF" FontSize="12" Margin="0,0,0,10"/>
+                                                          Foreground="#DDEAFF" FontSize="14" Margin="0,0,0,10"/>
                                                 <CheckBox x:Name="StartMinimizedCheck"
                                                           Content="Start minimized to tray"
                                                           IsChecked="{Binding Settings.StartMinimized, Mode=TwoWay}"
-                                                          Foreground="#DDEAFF" FontSize="12"/>
-                                                <TextBlock Foreground="#7F899C" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
-                                                           Text="Voicemeeter hear/talk selection, routing and reset live in the Setup Wizard."/>
+                                                          Foreground="#DDEAFF" FontSize="14"/>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border Background="#B4141E2D" BorderBrush="#334A647F" BorderThickness="1"
+                                        <Border Background="#ED19293E" BorderBrush="#334A647F" BorderThickness="1"
                                             CornerRadius="12" Padding="18,16" Margin="0,12,0,0">
                                             <StackPanel>
                                                 <Grid Margin="0,0,0,6">
-                                                    <TextBlock Text="Keyboard window size" Foreground="#DDEAFF" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Keyboard window size" Foreground="#DDEAFF" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding KeyboardWindowScale, StringFormat='{}{0:P0}', ConverterCulture=en-US}"
                                                                Foreground="#00D4FF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                                 </Grid>
@@ -1611,8 +1670,8 @@
                                                         Value="{Binding KeyboardWindowScale, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                         TickFrequency="0.05" IsSnapToTickEnabled="False"
                                                         VerticalAlignment="Center"/>
-                                                <TextBlock Foreground="#7F899C" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
-                                                           Text="Size the Open Keyboard window. Opens at this size by default."/>
+                                                <TextBlock Foreground="#B9CBE3" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0"
+                                                           Text="Applies when you next open the keyboard."/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -1632,25 +1691,21 @@
                                     </Border.Style>
                                     <StackPanel Margin="24">
                                         <TextBlock x:Name="SettingsAudioHeader"
-                                                   Text="AUDIO DEVICES" Foreground="#00D4FF" FontSize="16" FontWeight="Bold"
+                                                   Text="AUDIO DEVICES" Foreground="#00D4FF" FontSize="21" FontWeight="Bold"
                                                    Margin="0,0,0,4"/>
-                                        <TextBlock Foreground="#7F899C" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
+                                        <TextBlock Foreground="#B9CBE3" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,16"
                                                    Text="Where SoundFX plays sounds and where your voice comes from."/>
 
-                                        <Border Background="#B4141E2D" BorderBrush="#334A647F"
+                                        <Border Background="#ED19293E" BorderBrush="#334A647F"
                                             BorderThickness="1" CornerRadius="12" Padding="18,16" Margin="0,0,0,16">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
+                                            <StackPanel>
                                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                                    <TextBlock Text="AUDIO SETUP" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,3"/>
-                                                    <TextBlock Foreground="#A1B2D2" FontSize="10.5" TextWrapping="Wrap"
+                                                    <TextBlock Text="AUDIO SETUP" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                    <TextBlock Foreground="#BDCEE5" FontSize="13" TextWrapping="Wrap"
                                                                Text="Set hear/talk devices, route apps through Voicemeeter, or reset routing."/>
                                                 </StackPanel>
-                                                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ItemHeight="34">
-                                                    <Button x:Name="TeamMonitorBtn" Content="Hear What People Hear"
+                                                <WrapPanel Margin="0,14,0,0" ItemHeight="38">
+                                                    <Button x:Name="TeamMonitorBtn" Content="Monitor output"
                                                             AutomationProperties.AutomationId="SettingsHearPeopleButton"
                                                             Style="{StaticResource SettingsButton}"
                                                         MinWidth="158"
@@ -1666,11 +1721,11 @@
                                                     <Button x:Name="MixerBtn" Content="Sound Mixer"
                                                             Style="{StaticResource SettingsButton}"
                                                         MinWidth="116"
-                                                            Background="#151B35" BorderBrush="#3A5A8A" Foreground="#A1B2D2"
+                                                            Background="#151B35" BorderBrush="#3A5A8A" Foreground="#BDCEE5"
                                                             Margin="8,0,0,0"
                                                             Click="MixerButton_Click"/>
                                                 </WrapPanel>
-                                            </Grid>
+                                            </StackPanel>
                                         </Border>
 
                                         <Grid Margin="0,0,0,14">
@@ -1679,26 +1734,26 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <Border Grid.Column="0" Background="#B4141E2D" BorderBrush="#334A647F"
+                                            <Border Grid.Column="0" Background="#ED19293E" BorderBrush="#334A647F"
                                                     BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,8,0">
                                                 <StackPanel>
-                                                    <TextBlock Text="OUTPUT DEVICE" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,6"/>
-                                                    <TextBlock Foreground="#A1B2D2" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,6"
-                                                               Text="Where SoundFX plays your sounds."/>
-                                                    <ComboBox x:Name="SpeakersComboBox" Height="28" DisplayMemberPath="Name"
-                                                              Background="#122036" BorderBrush="#334A647F" Foreground="White" FontSize="12"
+                                                    <TextBlock Text="OUTPUT DEVICE" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
+                                                    <TextBlock Foreground="#BDCEE5" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                               Text="Where your sounds play."/>
+                                                    <ComboBox AutomationProperties.Name="Output device" x:Name="SpeakersComboBox" Height="28" DisplayMemberPath="Name"
+                                                              Background="#122036" BorderBrush="#334A647F" Foreground="White" FontSize="14"
                                                               BorderThickness="1" Padding="6,1"/>
                                                 </StackPanel>
                                             </Border>
 
-                                            <Border Grid.Column="1" Background="#B4141E2D" BorderBrush="#334A647F"
+                                            <Border Grid.Column="1" Background="#ED19293E" BorderBrush="#334A647F"
                                                     BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,0">
                                                 <StackPanel>
-                                                    <TextBlock Text="MICROPHONE (VOICE INPUT)" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,6"/>
-                                                    <TextBlock Foreground="#A1B2D2" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,6"
-                                                               Text="Where your voice comes from (VoiceMeeter B1 when routed)."/>
-                                                    <ComboBox x:Name="MicrophoneComboBox" Height="28" DisplayMemberPath="Name"
-                                                              Background="#122036" BorderBrush="#334A647F" Foreground="White" FontSize="12"
+                                                    <TextBlock Text="MICROPHONE (VOICE INPUT)" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
+                                                    <TextBlock Foreground="#BDCEE5" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                               Text="Voice input or the B1 recording bus."/>
+                                                    <ComboBox AutomationProperties.Name="Microphone" x:Name="MicrophoneComboBox" Height="28" DisplayMemberPath="Name"
+                                                              Background="#122036" BorderBrush="#334A647F" Foreground="White" FontSize="14"
                                                               BorderThickness="1" Padding="6,1"/>
                                                 </StackPanel>
                                             </Border>
@@ -1725,9 +1780,9 @@
                                         </Grid.RowDefinitions>
 
                                         <StackPanel>
-                                            <TextBlock Text="KEYBINDS (HOTKEYS)" Foreground="#00D4FF" FontSize="16" FontWeight="Bold"
+                                            <TextBlock Text="KEYBOARD SHORTCUTS" Foreground="#00D4FF" FontSize="21" FontWeight="Bold"
                                                        Margin="0,0,0,4"/>
-                                            <TextBlock Foreground="#7F899C" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
+                                            <TextBlock Foreground="#B9CBE3" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,16"
                                                        Text="Global shortcuts for mute actions and the soundboard toggle."/>
 
                                             <Button x:Name="AddBindingButton"
@@ -1768,38 +1823,38 @@
                                                     </Style>
                                                 </Button.Style>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="&#xE710;" FontFamily="Segoe Fluent Icons" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="Add Binding" FontSize="12" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Add Binding" FontSize="14" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
 
                                                 <Border x:Name="AddBindingPanel" Visibility="Collapsed"
-                                                    Background="#B4141E2D" BorderBrush="#334A647F" BorderThickness="1"
+                                                    Background="#ED19293E" BorderBrush="#334A647F" BorderThickness="1"
                                                     CornerRadius="12" Padding="18,16" Margin="0,0,0,14">
                                                 <StackPanel>
-                                                    <TextBlock Text="Choose an action:" Foreground="#DDEAFF" FontSize="11" Margin="0,0,0,6"/>
+                                                    <TextBlock Text="Choose an action:" Foreground="#DDEAFF" FontSize="13" Margin="0,0,0,6"/>
                                                     <ComboBox x:Name="AddBindingActionCombo" Height="30"
                                                               ItemsSource="{Binding AvailableKeybindActions}"
-                                                              Background="#122036" BorderBrush="#334A647F" Foreground="White" FontSize="12"
+                                                              Background="#122036" BorderBrush="#334A647F" Foreground="White" FontSize="14"
                                                               BorderThickness="1" Padding="6,1"/>
                                                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                                         <Button x:Name="AddBindingRecordButton" Content="Record"
                                                                 AutomationProperties.AutomationId="SettingsAddBindingRecordButton"
-                                                                Height="30" Width="90" FontSize="11"
+                                                                Height="30" Width="90" FontSize="13"
                                                                 Style="{StaticResource SettingsButton}"
                                                                 Click="AddBindingRecordButton_Click"/>
                                                         <Button x:Name="AddBindingCancelButton" Content="Cancel"
-                                                                Height="30" Width="90" FontSize="11" Margin="8,0,0,0"
+                                                                Height="30" Width="90" FontSize="13" Margin="8,0,0,0"
                                                                 Style="{StaticResource SettingsButton}"
-                                                                Background="#151B35" BorderBrush="#3A5A8A" Foreground="#A1B2D2"
+                                                                Background="#151B35" BorderBrush="#3A5A8A" Foreground="#BDCEE5"
                                                                 Click="AddBindingCancelButton_Click"/>
                                                     </StackPanel>
                                                 </StackPanel>
                                             </Border>
 
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                                                <TextBlock Text="Activation:" Foreground="#A1B2D2" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                                <ComboBox x:Name="KeybindHoldModeCombo" Width="200" Height="30" FontSize="12"
+                                                <TextBlock Text="Soundboard activation" Foreground="#BDCEE5" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <ComboBox AutomationProperties.Name="Soundboard activation" x:Name="KeybindHoldModeCombo" Width="200" Height="30" FontSize="14"
                                                           Background="#122036" BorderBrush="#334A647F" Foreground="White"
                                                           BorderThickness="1" Padding="6,1">
                                                     <ComboBoxItem Content="Hold + tap sound key"/>
@@ -1812,7 +1867,7 @@
                                             <ItemsControl x:Name="KeybindingsList" ItemsSource="{Binding Keybindings}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Border Background="#8C0C1424" BorderBrush="#1B3157" BorderThickness="1"
+                                                        <Border Background="#EB0D1626" BorderBrush="#1B3157" BorderThickness="1"
                                                                 CornerRadius="10" Padding="12,8" Margin="0,0,0,6">
                                                             <Grid>
                                                                 <Grid.ColumnDefinitions>
@@ -1821,13 +1876,13 @@
                                                                     <ColumnDefinition Width="Auto"/>
                                                                 </Grid.ColumnDefinitions>
                                                                 <StackPanel VerticalAlignment="Center">
-                                                                    <TextBlock Text="{Binding ActionName}" Foreground="#DDEAFF" FontSize="12" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="{Binding ActionName}" Foreground="#DDEAFF" FontSize="14" FontWeight="SemiBold"/>
                                                                 </StackPanel>
                                                                 <Border Grid.Column="1" Background="#1AFFFFFF" CornerRadius="6" Padding="10,4" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                                    <TextBlock Text="{Binding Key}" Foreground="#00D4FF" FontSize="12" FontWeight="Bold"/>
+                                                                    <TextBlock Text="{Binding Key}" Foreground="#00D4FF" FontSize="14" FontWeight="Bold"/>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                                    <Button Content="Change" Height="26" FontSize="10.5" Margin="0,0,6,0"
+                                                                    <Button Content="Change" Height="26" FontSize="13" Margin="0,0,6,0"
                                                                             Click="KeybindingChangeButton_Click" Tag="{Binding}">
                                                                         <Button.Style>
                                                                             <Style TargetType="Button" BasedOn="{StaticResource SettingsButton}">
@@ -1835,7 +1890,7 @@
                                                                             </Style>
                                                                         </Button.Style>
                                                                     </Button>
-                                                                    <Button Content="&#xE74D;" FontFamily="Segoe Fluent Icons" FontSize="12"
+                                                                    <Button Content="Remove" FontSize="14"
                                                                             Height="26" Click="KeybindingDeleteButton_Click" Tag="{Binding}"
                                                                             Background="#33151515" BorderBrush="#F43F5E" Foreground="#F43F5E">
                                                                         <Button.Style>
@@ -1850,8 +1905,8 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                            <TextBlock x:Name="NoKeybindingsText" Text="No keybindings yet. Click Add Binding."
-                                                       Foreground="#7F899C" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="NoKeybindingsText" Text="Choose Add Binding to record your first shortcut."
+                                                       Foreground="#B9CBE3" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Grid>
                                 </Border>
@@ -1869,43 +1924,25 @@
                                         </Style>
                                     </Border.Style>
                                     <StackPanel Margin="24">
-                                        <TextBlock Text="TOOLS" Foreground="#00D4FF" FontSize="16" FontWeight="Bold" Margin="0,0,0,4"/>
-                                        <TextBlock Foreground="#7F899C" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,18"
-                                                   Text="Keep the keyboard and routing utilities in one place."/>
-
-                                        <Border Background="#B4141E2D" BorderBrush="#334A647F" BorderThickness="1" CornerRadius="12" Padding="18,16" Margin="0,0,0,14">
+                                        <TextBlock Style="{StaticResource StudioLabel}" FontSize="21" FontWeight="Bold" Text="ROUTING TOOLS"/>
+                                        <TextBlock Style="{StaticResource StudioHint}" Text="These actions change the audio path for other apps too."/>
+                                        <Border Style="{StaticResource StudioCard}">
                                             <StackPanel>
-                                                <TextBlock Text="KEYBOARD LAYOUT" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,6"/>
-                                                <ComboBox ItemsSource="{Binding KeyboardLayoutOptions}"
-                                                          SelectedItem="{Binding KeyboardLayout}"
-                                                          Height="32" HorizontalAlignment="Left" Width="230"
-                                                          Background="#122036" BorderBrush="#334A647F" Foreground="White" FontSize="12"
-                                                          BorderThickness="1" Padding="6,1" Margin="0,0,0,12"/>
-                                                <Button Content="Open Keyboard Calibration"
-                                                        AutomationProperties.Name="Calibration"
-                                                        Style="{StaticResource SettingsButton}"
-                                                        Click="OpenCalibrationButton_Click"
-                                                        HorizontalAlignment="Left" Width="200"/>
+                                                <TextBlock Style="{StaticResource StudioLabel}" Text="Guided setup"/>
+                                                <TextBlock Style="{StaticResource StudioHint}" Text="Choose a microphone and speakers, then review the routing before you apply it."/>
+                                                <Button Style="{StaticResource SettingsButton}" HorizontalAlignment="Left" Content="Open setup wizard" Click="RerunWizard_Click"/>
                                             </StackPanel>
                                         </Border>
-
-                                        <Border Background="#B4141E2D" BorderBrush="#334A647F" BorderThickness="1" CornerRadius="12" Padding="18,16">
+                                        <Border Style="{StaticResource StudioCard}">
                                             <StackPanel>
-                                                <TextBlock Text="ROUTING" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,10"/>
-                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                                    <Button Content="Configure Voicemeeter Only"
-                                                            Click="AdvancedConfigureVmOnly_Click"
-                                                            Style="{StaticResource SettingsButton}"
-                                                            Width="190"/>
-                                                    <Button Content="Set Input To B1 Only"
-                                                            Click="AdvancedRouteInputOnly_Click"
-                                                            Style="{StaticResource SettingsButton}"
-                                                            Width="170" Margin="10,0,0,0"/>
-                                                </StackPanel>
-                                                <Button Content="Open Setup Wizard"
-                                                        Style="{StaticResource SettingsButton}"
-                                                        Click="RerunWizard_Click"
-                                                        HorizontalAlignment="Left" Width="160"/>
+                                                <TextBlock Style="{StaticResource StudioLabel}" Text="Targeted changes"/>
+                                                <TextBlock Style="{StaticResource StudioHint}" Text="Configure the mixer alone, or set the Windows recording input to the Voicemeeter B1 bus."/>
+                                                <WrapPanel>
+                                                    <Button x:Name="AdvancedConfigureVmOnlyBtn" Style="{StaticResource SettingsButton}" Content="Configure Voicemeeter" Click="AdvancedConfigureVmOnly_Click"/>
+                                                    <Button x:Name="AdvancedRouteInputOnlyBtn" Margin="12,0,0,0" Style="{StaticResource SettingsButton}" Content="Set input to B1" Click="AdvancedRouteInputOnly_Click"/>
+                                                </WrapPanel>
+                                                <TextBlock Text="{Binding Text, ElementName=AdvancedVmStatus}" Foreground="#C5D5EC" Margin="0,12,0,0" TextWrapping="Wrap"/>
+
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -1924,34 +1961,26 @@
                                         </Style>
                                     </Border.Style>
                                     <StackPanel Margin="24">
-                                        <TextBlock Text="CALIBRATION" Foreground="#00D4FF" FontSize="16" FontWeight="Bold"
-                                                   Margin="0,0,0,4"/>
-                                        <TextBlock Foreground="#7F899C" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
-                                                   Text="Match the on-screen keyboard to your physical keyboard."/>
-
-                                        <Border Background="#B4141E2D" BorderBrush="#5500D4FF" BorderThickness="1"
-                                            CornerRadius="12" Padding="18,16" Margin="0,0,0,14">
+                                        <TextBlock Style="{StaticResource StudioLabel}" FontSize="21" FontWeight="Bold" Text="KEYBOARD CALIBRATION"/>
+                                        <TextBlock Style="{StaticResource StudioHint}" Text="Align the clickable keys with the keyboard artwork."/>
+                                        <Border Style="{StaticResource StudioCard}">
                                             <StackPanel>
-                                                <TextBlock Text="KEYBOARD LAYOUT" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,6"/>
-                                                <ComboBox ItemsSource="{Binding KeyboardLayoutOptions}"
-                                                          SelectedItem="{Binding KeyboardLayout}"
-                                                          Height="28" HorizontalAlignment="Left" Width="220"
-                                                          Background="#122036" BorderBrush="#5500D4FF" Foreground="White" FontSize="12"
-                                                          BorderThickness="1" Padding="6,1"/>
+                                                <TextBlock Style="{StaticResource StudioLabel}" Text="01   Choose your physical layout"/>
+                                                <ComboBox AutomationProperties.Name="Keyboard layout" ItemsSource="{Binding KeyboardLayoutOptions}" SelectedItem="{Binding KeyboardLayout}" HorizontalAlignment="Left" Width="248" Height="38"/>
+                                                <TextBlock Style="{StaticResource StudioHint}" Margin="0,10,0,0" Text="{Binding EffectiveKeyboardLayout, StringFormat='Active layout   ·   {0}'}"/>
                                             </StackPanel>
                                         </Border>
-
-                                        <Border Background="#B4141E2D" BorderBrush="#5500D4FF" BorderThickness="1"
-                                            CornerRadius="12" Padding="18,16">
+                                        <Border Style="{StaticResource StudioCard}">
                                             <StackPanel>
-                                                <TextBlock Text="KEYBOARD CALIBRATION" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,6"/>
-                                                <TextBlock Foreground="#A1B2D2" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,8"
-                                                           Text="Adjust key positions for your physical keyboard."/>
-                                                <Button Content="Open Keyboard Calibration"
-                                                        AutomationProperties.Name="Calibration"
-                                                        Style="{StaticResource SettingsButton}"
-                                                        Click="OpenCalibrationButton_Click"
-                                                        HorizontalAlignment="Left" Width="200"/>
+                                                <TextBlock Style="{StaticResource StudioLabel}" Text="02   Align the overlay"/>
+                                                <TextBlock Style="{StaticResource StudioHint}" Text="Start with the whole keyboard. Adjust spacing, then drag any individual key that still sits off center."/>
+                                                <Button Content="Open calibration editor" AutomationProperties.Name="Calibration" Style="{StaticResource SettingsButton}" Background="#124762" BorderBrush="#49DEFF" Click="OpenCalibrationButton_Click" HorizontalAlignment="Left"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource StudioCard}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource StudioLabel}" Text="03   Check and save"/>
+                                                <TextBlock Style="{StaticResource StudioHint}" Margin="0" Text="Check the first and last keys in each row. Save the alignment in the editor to use it the next time you open the keyboard."/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -1970,38 +1999,38 @@
                                         </Style>
                                     </Border.Style>
                                     <StackPanel Margin="24">
-                                        <TextBlock Text="ADVANCED" Foreground="#00D4FF" FontSize="16" FontWeight="Bold"
+                                        <TextBlock Text="ADVANCED" Foreground="#00D4FF" FontSize="21" FontWeight="Bold"
                                                    Margin="0,0,0,4"/>
-                                        <TextBlock Foreground="#7F899C" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
+                                        <TextBlock Foreground="#B9CBE3" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,16"
                                                    Text="Voicemeeter routing and advanced options."/>
 
-                                        <Border Background="#B4141E2D" BorderBrush="#334A647F" BorderThickness="1"
+                                        <Border Background="#ED19293E" BorderBrush="#334A647F" BorderThickness="1"
                                             CornerRadius="12" Padding="18,16" Margin="0,14,0,0">
                                             <StackPanel>
-                                                <TextBlock Text="VOICEMEETER ROUTING" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,4"/>
-                                                <TextBlock Foreground="#A1B2D2" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,10"
+                                                <TextBlock Text="VOICEMEETER ROUTING" Foreground="#00D4FF" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                                                <TextBlock Foreground="#BDCEE5" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,10"
                                                            Text="Live control of Voicemeeter strips — same switches the setup wizard used to offer."/>
 
                                                 <Border Background="#4A141E2D" CornerRadius="10" Padding="12,10" Margin="0,0,0,10"
                                                         BorderBrush="#334A647F" BorderThickness="1">
                                                     <StackPanel>
                                                         <TextBlock Text="INPUT STRIP B1 (mic → Discord/teams)"
-                                                                   Foreground="#C9D7F0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                                                   Foreground="#C9D7F0" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
                                                         <StackPanel Orientation="Horizontal">
-                                                            <ToggleButton x:Name="AdvancedB1ToggleBtn"
+                                                            <ToggleButton x:Name="AdvancedB1ToggleBtn" MinWidth="186"
                                                                           Content="Teammates (Input B1)"
                                                                           ClickMode="Press"
                                                                           Checked="AdvancedB1Toggle_Checked"
                                                                           Unchecked="AdvancedB1Toggle_Unchecked"
                                                                           Height="34"
                                                                           Background="#222A2A66" BorderBrush="#10B981"
-                                                                          Foreground="#A7F3D0" Cursor="Hand" FontWeight="SemiBold" FontSize="12"
+                                                                          Foreground="#A7F3D0" Cursor="Hand" FontWeight="SemiBold" FontSize="14"
                                                                           ToolTip="Routes Input 1 to B1 — what people hear in Discord/teams">
                                                                 <ToggleButton.Template>
                                                                     <ControlTemplate TargetType="ToggleButton">
                                                                         <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
                                                                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                            <ContentPresenter Margin="9,3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                         </Border>
                                                                         <ControlTemplate.Triggers>
                                                                             <Trigger Property="IsChecked" Value="True">
@@ -2020,7 +2049,7 @@
                                                                 </ToggleButton.Template>
                                                             </ToggleButton>
                                                             <TextBlock x:Name="AdvancedB1Status" Text="B1: unknown"
-                                                                       VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#8891B8" FontSize="12"/>
+                                                                       VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#B2C6DF" FontSize="14"/>
                                                         </StackPanel>
                                                     </StackPanel>
                                                 </Border>
@@ -2029,22 +2058,22 @@
                                                         BorderBrush="#334A647F" BorderThickness="1">
                                                     <StackPanel>
                                                         <TextBlock Text="VIRTUAL INPUT STRIP A1 (processed voice → speakers)"
-                                                                   Foreground="#C9D7F0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                                                   Foreground="#C9D7F0" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
                                                         <StackPanel Orientation="Horizontal">
-                                                            <ToggleButton x:Name="AdvancedA1ToggleBtn"
+                                                            <ToggleButton x:Name="AdvancedA1ToggleBtn" MinWidth="186"
                                                                           Content="Speakers (Virtual Input A1)"
                                                                           ClickMode="Press"
                                                                           Checked="AdvancedA1Toggle_Checked"
                                                                           Unchecked="AdvancedA1Toggle_Unchecked"
                                                                           Height="34"
                                                                           Background="#222A2A66" BorderBrush="#10B981"
-                                                                          Foreground="#A7F3D0" Cursor="Hand" FontWeight="SemiBold" FontSize="12"
+                                                                          Foreground="#A7F3D0" Cursor="Hand" FontWeight="SemiBold" FontSize="14"
                                                                           ToolTip="Routes the Voicemeeter virtual input to A1 — what you hear through your speakers/headphones">
                                                                 <ToggleButton.Template>
                                                                     <ControlTemplate TargetType="ToggleButton">
                                                                         <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
                                                                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                            <ContentPresenter Margin="9,3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                         </Border>
                                                                         <ControlTemplate.Triggers>
                                                                             <Trigger Property="IsChecked" Value="True">
@@ -2063,7 +2092,7 @@
                                                                 </ToggleButton.Template>
                                                             </ToggleButton>
                                                             <TextBlock x:Name="AdvancedA1Status" Text="A1: unknown"
-                                                                       VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#8891B8" FontSize="12"/>
+                                                                       VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#B2C6DF" FontSize="14"/>
                                                         </StackPanel>
                                                     </StackPanel>
                                                 </Border>
@@ -2072,22 +2101,22 @@
                                                         BorderBrush="#334A647F" BorderThickness="1">
                                                     <StackPanel>
                                                         <TextBlock Text="VIRTUAL INPUT STRIP B1 (processed voice → Discord/teams)"
-                                                                   Foreground="#C9D7F0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                                                   Foreground="#C9D7F0" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
                                                         <StackPanel Orientation="Horizontal">
-                                                            <ToggleButton x:Name="AdvancedVirtualB1ToggleBtn"
+                                                            <ToggleButton x:Name="AdvancedVirtualB1ToggleBtn" MinWidth="186"
                                                                           Content="Teammates (Virtual Input B1)"
                                                                           ClickMode="Press"
                                                                           Checked="AdvancedVirtualB1Toggle_Checked"
                                                                           Unchecked="AdvancedVirtualB1Toggle_Unchecked"
                                                                           Height="34"
                                                                           Background="#222A2A66" BorderBrush="#10B981"
-                                                                          Foreground="#A7F3D0" Cursor="Hand" FontWeight="SemiBold" FontSize="12"
+                                                                          Foreground="#A7F3D0" Cursor="Hand" FontWeight="SemiBold" FontSize="14"
                                                                           ToolTip="Routes the Voicemeeter virtual input to B1 — what teammates hear in Discord/teams">
                                                                 <ToggleButton.Template>
                                                                     <ControlTemplate TargetType="ToggleButton">
                                                                         <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
                                                                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                            <ContentPresenter Margin="9,3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                         </Border>
                                                                         <ControlTemplate.Triggers>
                                                                             <Trigger Property="IsChecked" Value="True">
@@ -2106,62 +2135,11 @@
                                                                 </ToggleButton.Template>
                                                             </ToggleButton>
                                                             <TextBlock x:Name="AdvancedVirtualB1Status" Text="Virtual B1: unknown"
-                                                                       VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#8891B8" FontSize="12"/>
+                                                                       VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#B2C6DF" FontSize="14"/>
                                                         </StackPanel>
                                                     </StackPanel>
                                                 </Border>
 
-                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                                    <Button x:Name="AdvancedConfigureVmOnlyBtn"
-                                                            Content="Configure Voicemeeter Only"
-                                                            Click="AdvancedConfigureVmOnly_Click"
-                                                            Height="34"
-                                                            Background="#222A2A66" BorderBrush="#10B981"
-                                                            Foreground="White" Cursor="Hand" FontSize="12">
-                                                        <Button.Template>
-                                                            <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
-                                                                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                                        <Setter TargetName="Bd" Property="Background" Value="#442A2A66"/>
-                                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="#10B981"/>
-                                                                    </Trigger>
-                                                                    <Trigger Property="IsEnabled" Value="False">
-                                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
-                                                                    </Trigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Button.Template>
-                                                    </Button>
-                                                    <Button x:Name="AdvancedRouteInputOnlyBtn"
-                                                            Content="Set Input To B1 Only"
-                                                            Margin="8,0,0,0"
-                                                            Click="AdvancedRouteInputOnly_Click"
-                                                            Height="34"
-                                                            Background="#222A2A66" BorderBrush="#F59E0B"
-                                                            Foreground="White" Cursor="Hand" FontSize="12">
-                                                        <Button.Template>
-                                                            <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
-                                                                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                                        <Setter TargetName="Bd" Property="Background" Value="#442A2A66"/>
-                                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="#F59E0B"/>
-                                                                    </Trigger>
-                                                                    <Trigger Property="IsEnabled" Value="False">
-                                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
-                                                                    </Trigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Button.Template>
-                                                    </Button>
-                                                </StackPanel>
 
                                                 <Button x:Name="AdvancedTestHearBtn"
                                                         Content="Hear what others hear (B1 monitor)"
@@ -2169,13 +2147,13 @@
                                                         Click="AdvancedTestHear_Click"
                                                         Height="34"
                                                         Background="#22112233" BorderBrush="#10B981"
-                                                        Foreground="#A7F3D0" Cursor="Hand" FontSize="12"
+                                                        Foreground="#A7F3D0" Cursor="Hand" FontSize="14"
                                                         ToolTip="Listen to the exact mix your mic sends to Discord (VoiceMeeter B1)">
                                                     <Button.Template>
                                                         <ControlTemplate TargetType="Button">
                                                             <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
                                                                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                <ContentPresenter Margin="9,3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             </Border>
                                                             <ControlTemplate.Triggers>
                                                                 <Trigger Property="IsMouseOver" Value="True">
@@ -2193,13 +2171,13 @@
                                                         Click="AdvancedResetWindows_Click"
                                                         Height="34"
                                                         Background="#222A2A66" BorderBrush="#F43F5E"
-                                                        Foreground="White" Cursor="Hand" FontSize="12"
+                                                        Foreground="White" Cursor="Hand" FontSize="14"
                                                         ToolTip="Restore Windows sound devices and reset Voicemeeter routing">
                                                     <Button.Template>
                                                         <ControlTemplate TargetType="Button">
                                                             <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
                                                                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                <ContentPresenter Margin="9,3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             </Border>
                                                             <ControlTemplate.Triggers>
                                                                 <Trigger Property="IsMouseOver" Value="True">
@@ -2215,20 +2193,14 @@
                                                 </Button>
 
                                                 <TextBlock x:Name="AdvancedVmStatus" Text="Voicemeeter not checked"
-                                                           Foreground="#8891B8" FontSize="12" TextWrapping="Wrap"/>
+                                                           Foreground="#B2C6DF" FontSize="14" TextWrapping="Wrap"/>
                                                 <TextBlock x:Name="AdvancedResetStatus" Text=""
-                                                           Foreground="#8891B8" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                                           Foreground="#B2C6DF" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
                                 </Border>
 
-                                <TextBlock Text="{Binding StatusText}"
-                                           Foreground="#A1B2D2"
-                                           FontSize="11"
-                                           TextWrapping="Wrap"
-                                           VerticalAlignment="Bottom"
-                                           Margin="18,0,18,12"/>
 
                             </Grid>
                         </Border>
@@ -2272,7 +2244,7 @@
                     Width="252"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Stretch"
-                    Margin="35,82,0,70"
+                    Margin="35,76,0,35"
                     ClipToBounds="True">
 
                 <Grid>
@@ -2305,12 +2277,12 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE71D;" FontFamily="Segoe Fluent Icons" FontSize="12" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock Grid.Column="1" Text="NAVIGATION" FontSize="11" FontWeight="Bold" Foreground="#00D4FF" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#00D4FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Grid.Column="1" Text="NAVIGATION" FontSize="13" FontWeight="Bold" Foreground="#00D4FF" VerticalAlignment="Center"/>
                         </Grid>
 
                         <!-- Home -->
-                        <Button Click="NavigateHome_Click"
+                        <Button x:Name="NavHome" Click="NavigateHome_Click"
                                 AutomationProperties.Name="Home"
                                 ToolTip="Home">
                             <Button.Style>
@@ -2325,13 +2297,13 @@
                                 </Style>
                             </Button.Style>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE80F;" FontFamily="Segoe Fluent Icons" FontSize="15" Width="30" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="30" VerticalAlignment="Center"/>
                                 <TextBlock Text="Home" FontSize="13.5" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Sound Library -->
-                        <Button Click="NavigateSoundLibrary_Click"
+                        <Button x:Name="NavSoundLibrary" Click="NavigateSoundLibrary_Click"
                                 AutomationProperties.Name="Sound Library"
                                 ToolTip="Sound Library">
                             <Button.Style>
@@ -2346,13 +2318,13 @@
                                 </Style>
                             </Button.Style>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8F1;" FontFamily="Segoe Fluent Icons" FontSize="15" Width="30" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="30" VerticalAlignment="Center"/>
                                 <TextBlock Text="Sound Library" FontSize="13.5" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Effects -->
-                        <Button Click="NavigateEffects_Click"
+                        <Button x:Name="NavEffects" Click="NavigateEffects_Click"
                                 AutomationProperties.Name="Voice Changer"
                                 ToolTip="Voice Changer">
                             <Button.Style>
@@ -2367,13 +2339,13 @@
                                 </Style>
                             </Button.Style>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe Fluent Icons" FontSize="15" Width="30" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="30" VerticalAlignment="Center"/>
                                 <TextBlock Text="Voice Changer" FontSize="13.5" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Settings -->
-                        <Button Click="NavigateSettings_Click"
+                        <Button x:Name="NavSettings" Click="NavigateSettings_Click"
                                 AutomationProperties.Name="Settings"
                                 ToolTip="Settings">
                             <Button.Style>
@@ -2388,7 +2360,7 @@
                                 </Style>
                             </Button.Style>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons" FontSize="15" Width="30" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="30" VerticalAlignment="Center"/>
                                 <TextBlock Text="Settings" FontSize="13.5" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
@@ -2396,18 +2368,18 @@
                         <Border Height="1" Background="#1B3157" Margin="6,6,6,10"/>
 
                         <!-- AUDIO STATUS -->
-                        <TextBlock Text="AUDIO STATUS" FontSize="11" FontWeight="Bold" Foreground="#00D4FF" Margin="6,8,0,8"/>
+                        <TextBlock Text="AUDIO STATUS" FontSize="13" FontWeight="Bold" Foreground="#00D4FF" Margin="6,8,0,8"/>
 
-                        <Border Background="#8C0C1424" BorderBrush="#1B3157" BorderThickness="1" CornerRadius="12" Padding="10,10,10,8" Margin="0,0,0,0">
+                        <Border Background="#EB0D1626" BorderBrush="#1B3157" BorderThickness="1" CornerRadius="12" Padding="10,10,10,8" Margin="0,0,0,0">
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="24"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="&#xE95B;" FontFamily="Segoe Fluent Icons" FontSize="14" Foreground="#2CE96E" VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE95B;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#2CE96E" VerticalAlignment="Center"/>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Output" FontSize="10.5" Foreground="#7F899C"/>
+                                        <TextBlock Text="Output" FontSize="13" Foreground="#B9CBE3"/>
                                         <TextBlock Text="{Binding CurrentOutputDevice}" FontSize="12.5" Foreground="#DDEAFF" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </Grid>
@@ -2416,9 +2388,9 @@
                                         <ColumnDefinition Width="24"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="&#xE720;" FontFamily="Segoe Fluent Icons" FontSize="14" Foreground="#2CE96E" VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#2CE96E" VerticalAlignment="Center"/>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Input" FontSize="10.5" Foreground="#7F899C"/>
+                                        <TextBlock Text="Input" FontSize="13" Foreground="#B9CBE3"/>
                                         <TextBlock Text="{Binding CurrentInputDevice}" FontSize="12.5" Foreground="#DDEAFF" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </Grid>
@@ -2430,11 +2402,11 @@
                                     <Ellipse Width="8" Height="8" HorizontalAlignment="Left" Margin="4,0,0,0"
                                              VerticalAlignment="Center" Fill="{Binding IsSoundboardActiveColor}"/>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Soundboard" FontSize="10.5" Foreground="#7F899C"/>
+                                        <TextBlock Text="Soundboard" FontSize="13" Foreground="#B9CBE3"/>
                                         <TextBlock Text="{Binding IsSoundboardActiveText}" FontSize="12.5" Foreground="{Binding IsSoundboardActiveColor}"/>
                                     </StackPanel>
                                 </Grid>
-                                <TextBlock Text="{Binding RoutingStatus}" FontSize="10.5" Foreground="#7F899C" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding RoutingStatus}" FontSize="13" Foreground="#B9CBE3" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
 
@@ -2456,10 +2428,10 @@
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="&#x266B;" FontSize="14" Foreground="#00D4FF" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding StatusText}" Foreground="#94AFD0" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding StatusText}" Foreground="#94AFD0" FontSize="14" VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <TextBlock Grid.Column="1" Text="SOUNDFX STUDIO" Foreground="#5A7CA8" FontSize="11"
+                    <TextBlock Grid.Column="1" Text="SOUNDFX STUDIO" Foreground="#5A7CA8" FontSize="13"
                                VerticalAlignment="Center"/>
                 </Grid>
             </Border>

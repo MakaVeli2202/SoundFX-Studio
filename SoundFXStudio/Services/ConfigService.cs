@@ -1,4 +1,4 @@
-﻿using SoundFXStudio.Models;
+using SoundFXStudio.Models;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -37,7 +37,7 @@ public class ConfigService
         if (!File.Exists(_configPath))
         {
             var defaultConfig = CreateDefaultConfig();
-            ApplyProjectCalibrationIfAvailable(defaultConfig);
+            ApplyProjectCalibrationIfAvailable(defaultConfig, freshProfile: true);
             _logService?.Info("Config Loaded");
             return defaultConfig;
         }
@@ -85,7 +85,7 @@ public class ConfigService
             }
 
             var defaultConfig = CreateDefaultConfig();
-            ApplyProjectCalibrationIfAvailable(defaultConfig);
+            ApplyProjectCalibrationIfAvailable(defaultConfig, freshProfile: true);
             _logService?.Warning("Config Loaded");
             return defaultConfig;
         }
@@ -200,24 +200,35 @@ public class ConfigService
         }
 
         var calibration = config.Settings.KeyboardCalibration;
+        // Only migrate the complete legacy rectangle. Preserve custom hit targets.
+        if ((calibration.OpenKeyboardButtonX, calibration.OpenKeyboardButtonY,
+             calibration.OpenKeyboardButtonWidth, calibration.OpenKeyboardButtonHeight) == (36, 488, 220, 48))
+        {
+            var defaults = new KeyboardCalibrationSettings();
+            calibration.OpenKeyboardButtonX = defaults.OpenKeyboardButtonX;
+            calibration.OpenKeyboardButtonY = defaults.OpenKeyboardButtonY;
+            calibration.OpenKeyboardButtonWidth = defaults.OpenKeyboardButtonWidth;
+            calibration.OpenKeyboardButtonHeight = defaults.OpenKeyboardButtonHeight;
+            migrated = true;
+        }
         if (calibration.OpenKeyboardButtonWidth < 100 || calibration.OpenKeyboardButtonWidth > 600)
         {
-            calibration.OpenKeyboardButtonWidth = 220;
+            calibration.OpenKeyboardButtonWidth = 276;
             migrated = true;
         }
         if (calibration.OpenKeyboardButtonHeight < 20 || calibration.OpenKeyboardButtonHeight > 200)
         {
-            calibration.OpenKeyboardButtonHeight = 48;
+            calibration.OpenKeyboardButtonHeight = 54;
             migrated = true;
         }
         if (calibration.OpenKeyboardButtonX < 0 || calibration.OpenKeyboardButtonX > 1500)
         {
-            calibration.OpenKeyboardButtonX = 36;
+            calibration.OpenKeyboardButtonX = 51;
             migrated = true;
         }
         if (calibration.OpenKeyboardButtonY < 0 || calibration.OpenKeyboardButtonY > 1200)
         {
-            calibration.OpenKeyboardButtonY = 488;
+            calibration.OpenKeyboardButtonY = 417;
             migrated = true;
         }
 
@@ -239,17 +250,23 @@ public class ConfigService
         return config;
     }
 
-    private static void ApplyProjectCalibrationIfAvailable(AppConfig config)
+    private static void ApplyProjectCalibrationIfAvailable(AppConfig config, bool freshProfile = false)
     {
         var calibrationPath = GetProjectCalibrationFilePath();
-        if (!File.Exists(calibrationPath))
+        if (!freshProfile && !File.Exists(calibrationPath))
         {
             return;
         }
 
         try
         {
-            var json = File.ReadAllText(calibrationPath);
+            // The portable build has no project directory. Seed only a new profile.
+            using var source = File.Exists(calibrationPath)
+                ? File.OpenRead(calibrationPath)
+                : typeof(ConfigService).Assembly.GetManifestResourceStream("SoundFXStudio.DefaultKeyboard.json");
+            if (source is null) return;
+            using var reader = new StreamReader(source);
+            var json = reader.ReadToEnd();
             var projectCal = JsonSerializer.Deserialize<KeyboardCalibrationSettings>(json, SerializerOptions);
             if (projectCal is null)
             {

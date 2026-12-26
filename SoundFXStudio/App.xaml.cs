@@ -16,7 +16,7 @@ namespace SoundFXStudio;
 
 public partial class App : Application
 {
-    private static readonly bool Reviewing = Environment.GetCommandLineArgs().Skip(1).SequenceEqual(new[] { "--review-screens" });
+    private static readonly bool Reviewing = Environment.GetCommandLineArgs().Skip(1).Contains("--review-screens", StringComparer.OrdinalIgnoreCase);
     private readonly FileLogService _logService = new(Reviewing ? System.IO.Path.GetFullPath("review-logs") : null);
     private readonly ConfigService _configService;
     private TaskbarIcon? _trayIcon;
@@ -56,7 +56,7 @@ public partial class App : Application
 
     public static VoicemeeterRemote? Vm()
     {
-        if (!VoicemeeterRemote.IsInstalled()) return null;
+        if (Reviewing || !VoicemeeterRemote.IsInstalled()) return null;
         var vm = new VoicemeeterRemote();
         if (!vm.TryConnect())
         {

@@ -18,7 +18,7 @@ namespace SoundFXStudio.Views.Dialogs;
 
 public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
 {
-    private readonly ConfigService _configService = new();
+    private readonly ConfigService _configService;
     private readonly AppConfig _config;
     private readonly KeyboardLayoutService _keyboardLayoutService = new();
     private readonly RelayCommand _noopCommand;
@@ -53,10 +53,10 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
     private double _previewNumLockIndicatorSize = 34;
     private double _previewScrollLockIndicatorSize = 34;
 
-    private double _previewOpenKeyboardButtonX = 36;
-    private double _previewOpenKeyboardButtonY = 488;
-    private double _previewOpenKeyboardButtonWidth = 220;
-    private double _previewOpenKeyboardButtonHeight = 48;
+    private double _previewOpenKeyboardButtonX = 51;
+    private double _previewOpenKeyboardButtonY = 417;
+    private double _previewOpenKeyboardButtonWidth = 276;
+    private double _previewOpenKeyboardButtonHeight = 54;
 
     private double _soundboardPanelX;
     private double _soundboardPanelY;
@@ -93,8 +93,11 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
     private const double KeyboardHudBaseWidth = 1512.6;
     private const double KeyboardHudBaseHeight = 608;
 
-    public KeyboardCalibrationWindow()
+    public KeyboardCalibrationWindow() : this(new ConfigService()) { }
+
+    internal KeyboardCalibrationWindow(ConfigService configService)
     {
+        _configService = configService;
         InitializeComponent();
         DataContext = this;
         _livePreviewThrottle = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
@@ -114,6 +117,7 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
         LoadFromSettings();
         ApplyAllCalibration();
         RefreshPreview();
+        AlignmentState.Text = "Current alignment";
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -129,6 +133,7 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
 
     private void RaiseLivePreviewChanged()
     {
+        if (AlignmentState != null) AlignmentState.Text = "Unsaved changes";
         _livePreviewThrottle.Stop();
         _livePreviewThrottle.Start();
     }
@@ -705,7 +710,7 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
         RaiseLivePreviewChanged();
     }
 
-    private void UpdateOverlayPreview()
+    internal void UpdateOverlayPreview()
     {
         OpenKeyboardButtonChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -1389,10 +1394,10 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
             _previewCapsLockIndicatorSize = 34;
             _previewNumLockIndicatorSize = 34;
             _previewScrollLockIndicatorSize = 34;
-            _previewOpenKeyboardButtonX = 36;
-            _previewOpenKeyboardButtonY = 488;
-            _previewOpenKeyboardButtonWidth = 220;
-            _previewOpenKeyboardButtonHeight = 48;
+            _previewOpenKeyboardButtonX = 51;
+            _previewOpenKeyboardButtonY = 417;
+            _previewOpenKeyboardButtonWidth = 276;
+            _previewOpenKeyboardButtonHeight = 54;
 
             _soundboardPanelX = 0;
             _soundboardPanelY = 0;
@@ -1459,11 +1464,14 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
 
         ApplyAllCalibration();
         RefreshPreview();
+        RaiseLivePreviewChanged();
     }
 
     private void SavePermanently_Click(object sender, RoutedEventArgs e)
     {
         SaveCalibration(notifyMainViewModel: true);
+        _livePreviewThrottle.Stop();
+        AlignmentState.Text = "Alignment saved";
         JsonEditorStatus = "Saved";
     }
 
@@ -1509,6 +1517,7 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
         ApplyPerKeyOverrides();
         RefreshPerKeyOverridesJsonFromItems();
         RefreshPreview();
+        RaiseLivePreviewChanged();
         JsonEditorStatus = "Set as Default captured";
     }
 
@@ -1568,10 +1577,10 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
         _suppressUpdates = true;
         try
         {
-            _previewOpenKeyboardButtonX = 36;
-            _previewOpenKeyboardButtonY = 488;
-            _previewOpenKeyboardButtonWidth = 220;
-            _previewOpenKeyboardButtonHeight = 48;
+            _previewOpenKeyboardButtonX = 51;
+            _previewOpenKeyboardButtonY = 417;
+            _previewOpenKeyboardButtonWidth = 276;
+            _previewOpenKeyboardButtonHeight = 54;
         }
         finally
         {
@@ -1714,11 +1723,27 @@ public partial class KeyboardCalibrationWindow : Window, INotifyPropertyChanged
         };
     }
 
-    private void ApplyZoom()
+    private void PreviewSizeChanged(object sender, SizeChangedEventArgs e) => ApplyZoom();
+    private void Fit_Click(object sender, RoutedEventArgs e) => ZoomLevel = 100;
+
+    private void Jump_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string name } && FindName(name) is FrameworkElement card)
+        {
+            card.BringIntoView(new Rect(0, 0, 1, 1));
+            card.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        }
+    }
+
+    internal void ApplyZoom()
     {
         if (PreviewViewbox is null)
             return;
-        PreviewViewbox.LayoutTransform = new System.Windows.Media.ScaleTransform(ZoomLevel / 100.0, ZoomLevel / 100.0);
+        if (PreviewScroll.ActualWidth < 32 || PreviewScroll.ActualHeight < 32) return;
+        PreviewScroll.HorizontalScrollBarVisibility = PreviewScroll.VerticalScrollBarVisibility =
+            ZoomLevel > 100 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        PreviewViewbox.Width = (PreviewScroll.ActualWidth - 4) * ZoomLevel / 100;
+        PreviewViewbox.Height = (PreviewScroll.ActualHeight - 4) * ZoomLevel / 100;
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)

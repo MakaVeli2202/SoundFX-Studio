@@ -9,7 +9,9 @@
         Background="Transparent"
         AllowsTransparency="True"
         WindowStyle="None"
-        ResizeMode="NoResize"
+        ResizeMode="CanResizeWithGrip"
+        MaxWidth="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Width}"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         Icon="/Assets/SoundFXStudioLogo.png"
@@ -51,7 +53,7 @@
 
         <Style x:Key="NudgeBtn" TargetType="Button">
             <Setter Property="Height" Value="32"/>
-            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinWidth" Value="30"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="#CFE0F5"/>
@@ -98,7 +100,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -136,7 +138,8 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Border Style="{StaticResource AppWindowRoot}"
+    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+    <Border Width="1400" Height="920" Style="{StaticResource AppWindowRoot}"
             CornerRadius="24"
             BorderThickness="1.5">
 
@@ -156,9 +159,9 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="24,14">
                         <Image Source="/Assets/UI/MainDashboardLogo.png" Height="44" Stretch="Uniform"/>
                         <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
-                            <TextBlock Text="SOUNDFX STUDIO" FontWeight="Bold" Foreground="{StaticResource Cyan}" FontSize="11"/>
+                            <TextBlock Text="SOUNDFX STUDIO" FontWeight="Bold" Foreground="{StaticResource Cyan}" FontSize="13"/>
                             <TextBlock Text="Keyboard Calibration" FontSize="24" FontWeight="Bold" Foreground="White"/>
-                            <TextBlock Text="Dial in position, spacing, keycap fit, and overlay precision." FontSize="12.5" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Drag a key or the keyboard background. Hold Shift for larger steps. Save to keep your changes." FontSize="12.5" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                     <controls:WindowControlBar Grid.Column="1"
@@ -180,191 +183,163 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- LEFT: SETTINGS -->
-                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="10,0,0,0">
+                <DockPanel Grid.Column="0" Margin="10,0,0,0">
+                        <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,0,0,12">
+                            <Button Style="{StaticResource ActionBtn}" Margin="0,0,6,0" Tag="PositionCard" Click="Jump_Click" Content="1   Position"/>
+                            <Button Style="{StaticResource ActionBtn}" Margin="3,0" Tag="SpacingCard" Click="Jump_Click" Content="2   Spacing"/>
+                            <Button Style="{StaticResource ActionBtn}" Margin="6,0,0,0" Tag="KeysCard" Click="Jump_Click" Content="3   Fine tune"/>
+                        </UniformGrid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,0,6,0">
-
-                        <!-- QUICK TIPS -->
-                        <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,12" Background="#0F1A2A" BorderBrush="#355378">
-                            <StackPanel>
-                                <TextBlock Text="Quick Tips" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Cyan}"/>
-                                <TextBlock Text="Drag empty preview space to move the whole keyboard. Drag a key to reposition it (click to select). Drag a lock indicator light to place it."
-                                           Foreground="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                <TextBlock Text="Nudge buttons stay for fine-tuning. Hold Shift while pressing them for faster movement."
-                                           Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource Card}" Padding="14" Margin="0,0,0,12" Background="#121D2C" BorderBrush="#304A66">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Ellipse Width="9" Height="9" Fill="#00D4FF" Margin="0,0,7,0"/>
-                                    <TextBlock Text="Position" FontSize="11.5" Foreground="#E6F4FF" FontWeight="SemiBold"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Ellipse Width="9" Height="9" Fill="#7B3FFF" Margin="0,0,7,0"/>
-                                    <TextBlock Text="Shape" FontSize="11.5" Foreground="#D4E4F8" FontWeight="SemiBold"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                    <Ellipse Width="9" Height="9" Fill="#22C55E" Margin="0,0,7,0"/>
-                                    <TextBlock Text="Finalize" FontSize="11.5" Foreground="#D4E4F8" FontWeight="SemiBold"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
                         <!-- 1. POSITION -->
-                        <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,12">
+                        <Border x:Name="PositionCard" Style="{StaticResource Card}" Padding="20" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="Position" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" Margin="0,0,0,14"/>
 
-                                <TextBlock Text="Move keyboard left or right" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Horizontal offset (px)" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="-250" Maximum="250" Value="{Binding PreviewOffsetX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center"/>
+                                    <Slider Minimum="-500" Maximum="500" Value="{Binding PreviewOffsetX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center" AutomationProperties.Name="PreviewOffsetX"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="PreviewOffsetX:-1" Click="NudgeValue_Click"/>
+                                        <Button x:Name="NudgeLeft" AutomationProperties.Name="Move keyboard left" Style="{StaticResource NudgeBtn}" Content="◀" Tag="PreviewOffsetX:-1" Click="NudgeValue_Click"/>
                                         <TextBlock Text="{Binding PreviewOffsetX, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="PreviewOffsetX:1" Click="NudgeValue_Click"/>
+                                        <Button x:Name="NudgeRight" AutomationProperties.Name="Move keyboard right" Style="{StaticResource NudgeBtn}" Content="▶" Tag="PreviewOffsetX:1" Click="NudgeValue_Click"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Move keyboard up or down" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Vertical offset (px)" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="-250" Maximum="250" Value="{Binding PreviewOffsetY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center"/>
+                                    <Slider Minimum="-500" Maximum="500" Value="{Binding PreviewOffsetY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center" AutomationProperties.Name="PreviewOffsetY"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="PreviewOffsetY:-1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="PreviewOffsetY:-1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewOffsetY -1"/>
                                         <TextBlock Text="{Binding PreviewOffsetY, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="PreviewOffsetY:1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="PreviewOffsetY:1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewOffsetY 1"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Key size" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Key size" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="20" Maximum="80" Value="{Binding PreviewKeyUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.5" VerticalAlignment="Center"/>
+                                    <Slider Minimum="20" Maximum="80" Value="{Binding PreviewKeyUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.5" VerticalAlignment="Center" AutomationProperties.Name="PreviewKeyUnit"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewKeyUnit:-0.5" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewKeyUnit:-0.5" Click="NudgeValue_Click" AutomationProperties.Name="PreviewKeyUnit -0.5"/>
                                         <TextBlock Text="{Binding PreviewKeyUnit, StringFormat='{}{0:F1}'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewKeyUnit:0.5" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewKeyUnit:0.5" Click="NudgeValue_Click" AutomationProperties.Name="PreviewKeyUnit 0.5"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Button size" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Button size" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="0.4" Maximum="1.6" Value="{Binding PreviewButtonScale, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.05" VerticalAlignment="Center"/>
+                                    <Slider Minimum="0.4" Maximum="1.6" Value="{Binding PreviewButtonScale, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.05" VerticalAlignment="Center" AutomationProperties.Name="PreviewButtonScale"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewButtonScale:-0.05" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewButtonScale:-0.05" Click="NudgeValue_Click" AutomationProperties.Name="PreviewButtonScale -0.05"/>
                                         <TextBlock Text="{Binding PreviewButtonScale, StringFormat='{}{0:F2}'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewButtonScale:0.05" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewButtonScale:0.05" Click="NudgeValue_Click" AutomationProperties.Name="PreviewButtonScale 0.05"/>
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
                         </Border>
 
                         <!-- 2. SPACING & INSIDE -->
-                        <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,12">
+                        <Border x:Name="SpacingCard" Style="{StaticResource Card}" Padding="20" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="Spacing" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" Margin="0,0,0,14"/>
 
-                                <TextBlock Text="Gap between keys" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Gap between keys" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="-10" Maximum="20" Value="{Binding PreviewGapX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.25" VerticalAlignment="Center"/>
+                                    <Slider Minimum="-10" Maximum="60" Value="{Binding PreviewGapX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.25" VerticalAlignment="Center" AutomationProperties.Name="PreviewGapX"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewGapX:-0.25" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewGapX:-0.25" Click="NudgeValue_Click" AutomationProperties.Name="PreviewGapX -0.25"/>
                                         <TextBlock Text="{Binding PreviewGapX, StringFormat='{}{0:F2}'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewGapX:0.25" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewGapX:0.25" Click="NudgeValue_Click" AutomationProperties.Name="PreviewGapX 0.25"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Gap between rows" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Gap between rows" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="-10" Maximum="20" Value="{Binding PreviewGapY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.25" VerticalAlignment="Center"/>
+                                    <Slider Minimum="-10" Maximum="60" Value="{Binding PreviewGapY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.25" VerticalAlignment="Center" AutomationProperties.Name="PreviewGapY"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewGapY:-0.25" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewGapY:-0.25" Click="NudgeValue_Click" AutomationProperties.Name="PreviewGapY -0.25"/>
                                         <TextBlock Text="{Binding PreviewGapY, StringFormat='{}{0:F2}'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewGapY:0.25" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewGapY:0.25" Click="NudgeValue_Click" AutomationProperties.Name="PreviewGapY 0.25"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Key face width" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Key face width" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="0" Maximum="45" Value="{Binding PreviewInnerInsetXPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center"/>
+                                    <Slider Minimum="0" Maximum="45" Value="{Binding PreviewInnerInsetXPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center" AutomationProperties.Name="PreviewInnerInsetXPercent"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewInnerInsetXPercent:-1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewInnerInsetXPercent:-1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewInnerInsetXPercent -1"/>
                                         <TextBlock Text="{Binding PreviewInnerInsetXPercent, StringFormat='{}{0:F0}%'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewInnerInsetXPercent:1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewInnerInsetXPercent:1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewInnerInsetXPercent 1"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Key face height" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Key face height" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="0" Maximum="45" Value="{Binding PreviewInnerInsetYPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center"/>
+                                    <Slider Minimum="0" Maximum="45" Value="{Binding PreviewInnerInsetYPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center" AutomationProperties.Name="PreviewInnerInsetYPercent"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewInnerInsetYPercent:-1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="PreviewInnerInsetYPercent:-1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewInnerInsetYPercent -1"/>
                                         <TextBlock Text="{Binding PreviewInnerInsetYPercent, StringFormat='{}{0:F0}%'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewInnerInsetYPercent:1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="PreviewInnerInsetYPercent:1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewInnerInsetYPercent 1"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Face shift sideways" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Face shift sideways" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="-30" Maximum="30" Value="{Binding PreviewInnerOffsetXPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center"/>
+                                    <Slider Minimum="-30" Maximum="30" Value="{Binding PreviewInnerOffsetXPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center" AutomationProperties.Name="PreviewInnerOffsetXPercent"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="PreviewInnerOffsetXPercent:-1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="PreviewInnerOffsetXPercent:-1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewInnerOffsetXPercent -1"/>
                                         <TextBlock Text="{Binding PreviewInnerOffsetXPercent, StringFormat='{}{0:F0}%'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="PreviewInnerOffsetXPercent:1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="PreviewInnerOffsetXPercent:1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewInnerOffsetXPercent 1"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Face shift up/down" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBlock Text="Face shift up/down" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,6"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider Minimum="-30" Maximum="30" Value="{Binding PreviewInnerOffsetYPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center"/>
+                                    <Slider Minimum="-30" Maximum="30" Value="{Binding PreviewInnerOffsetYPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="1" VerticalAlignment="Center" AutomationProperties.Name="PreviewInnerOffsetYPercent"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                        <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="PreviewInnerOffsetYPercent:-1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="PreviewInnerOffsetYPercent:-1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewInnerOffsetYPercent -1"/>
                                         <TextBlock Text="{Binding PreviewInnerOffsetYPercent, StringFormat='{}{0:F0}%'}" VerticalAlignment="Center" Width="56" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                        <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="PreviewInnerOffsetYPercent:1" Click="NudgeValue_Click"/>
+                                        <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="PreviewInnerOffsetYPercent:1" Click="NudgeValue_Click" AutomationProperties.Name="PreviewInnerOffsetYPercent 1"/>
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
@@ -374,7 +349,7 @@
                         <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="Lock Indicators" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" Margin="0,0,0,6"/>
-                                <TextBlock Text="Position the Caps / Num / Scroll lock lights" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,14"/>
+                                <TextBlock Text="Position the Caps / Num / Scroll lock lights" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,14"/>
 
                                 <Border BorderBrush="#3A5A7A" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,8" Background="#0D1525">
                                     <StackPanel>
@@ -386,9 +361,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="X" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="X:-1" Click="NudgeAllLamps_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="X:-1" Click="NudgeAllLamps_Click" AutomationProperties.Name="X -1"/>
                                                 <TextBlock Text="All" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="X:1" Click="NudgeAllLamps_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="X:1" Click="NudgeAllLamps_Click" AutomationProperties.Name="X 1"/>
                                             </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,0,0,6">
@@ -398,9 +373,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Y" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="Y:-1" Click="NudgeAllLamps_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="Y:-1" Click="NudgeAllLamps_Click" AutomationProperties.Name="Y -1"/>
                                                 <TextBlock Text="All" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="Y:1" Click="NudgeAllLamps_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="Y:1" Click="NudgeAllLamps_Click" AutomationProperties.Name="Y 1"/>
                                             </StackPanel>
                                         </Grid>
                                         <Grid>
@@ -410,9 +385,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Size" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="Size:-2" Click="NudgeAllLamps_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="Size:-2" Click="NudgeAllLamps_Click" AutomationProperties.Name="Size -2"/>
                                                 <TextBlock Text="All" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="Size:2" Click="NudgeAllLamps_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="Size:2" Click="NudgeAllLamps_Click" AutomationProperties.Name="Size 2"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -427,12 +402,12 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Num Lock" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="NumLockIndicatorOffsetX:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="NumLockIndicatorOffsetX:-1" Click="NudgeValue_Click" AutomationProperties.Name="NumLockIndicatorOffsetX -1"/>
                                                 <TextBlock Text="{Binding NumLockIndicatorOffsetX, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="NumLockIndicatorOffsetX:1" Click="NudgeValue_Click" Margin="4,0,10,0"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="NumLockIndicatorOffsetY:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="NumLockIndicatorOffsetX:1" Click="NudgeValue_Click" Margin="4,0,10,0" AutomationProperties.Name="NumLockIndicatorOffsetX 1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="NumLockIndicatorOffsetY:-1" Click="NudgeValue_Click" AutomationProperties.Name="NumLockIndicatorOffsetY -1"/>
                                                 <TextBlock Text="{Binding NumLockIndicatorOffsetY, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="NumLockIndicatorOffsetY:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="NumLockIndicatorOffsetY:1" Click="NudgeValue_Click" AutomationProperties.Name="NumLockIndicatorOffsetY 1"/>
                                             </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,10,0,0">
@@ -440,11 +415,11 @@
                                                 <ColumnDefinition Width="90"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Size" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Size" Foreground="{StaticResource Muted}" FontSize="14" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" Tag="NumLockIndicatorSize:-2" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" Tag="NumLockIndicatorSize:-2" Click="NudgeValue_Click" AutomationProperties.Name="NumLockIndicatorSize -2"/>
                                                 <TextBlock Text="{Binding NumLockIndicatorSize, StringFormat='{}{0:F0}px'}" VerticalAlignment="Center" Width="64" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" Tag="NumLockIndicatorSize:2" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" Tag="NumLockIndicatorSize:2" Click="NudgeValue_Click" AutomationProperties.Name="NumLockIndicatorSize 2"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -459,12 +434,12 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Caps Lock" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="CapsLockIndicatorOffsetX:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="CapsLockIndicatorOffsetX:-1" Click="NudgeValue_Click" AutomationProperties.Name="CapsLockIndicatorOffsetX -1"/>
                                                 <TextBlock Text="{Binding CapsLockIndicatorOffsetX, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="CapsLockIndicatorOffsetX:1" Click="NudgeValue_Click" Margin="4,0,10,0"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="CapsLockIndicatorOffsetY:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="CapsLockIndicatorOffsetX:1" Click="NudgeValue_Click" Margin="4,0,10,0" AutomationProperties.Name="CapsLockIndicatorOffsetX 1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="CapsLockIndicatorOffsetY:-1" Click="NudgeValue_Click" AutomationProperties.Name="CapsLockIndicatorOffsetY -1"/>
                                                 <TextBlock Text="{Binding CapsLockIndicatorOffsetY, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="CapsLockIndicatorOffsetY:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="CapsLockIndicatorOffsetY:1" Click="NudgeValue_Click" AutomationProperties.Name="CapsLockIndicatorOffsetY 1"/>
                                             </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,10,0,0">
@@ -472,11 +447,11 @@
                                                 <ColumnDefinition Width="90"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Size" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Size" Foreground="{StaticResource Muted}" FontSize="14" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" Tag="CapsLockIndicatorSize:-2" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" Tag="CapsLockIndicatorSize:-2" Click="NudgeValue_Click" AutomationProperties.Name="CapsLockIndicatorSize -2"/>
                                                 <TextBlock Text="{Binding CapsLockIndicatorSize, StringFormat='{}{0:F0}px'}" VerticalAlignment="Center" Width="64" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" Tag="CapsLockIndicatorSize:2" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" Tag="CapsLockIndicatorSize:2" Click="NudgeValue_Click" AutomationProperties.Name="CapsLockIndicatorSize 2"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -491,12 +466,12 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Scroll Lock" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="ScrollLockIndicatorOffsetX:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="ScrollLockIndicatorOffsetX:-1" Click="NudgeValue_Click" AutomationProperties.Name="ScrollLockIndicatorOffsetX -1"/>
                                                 <TextBlock Text="{Binding ScrollLockIndicatorOffsetX, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="ScrollLockIndicatorOffsetX:1" Click="NudgeValue_Click" Margin="4,0,10,0"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="ScrollLockIndicatorOffsetY:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="ScrollLockIndicatorOffsetX:1" Click="NudgeValue_Click" Margin="4,0,10,0" AutomationProperties.Name="ScrollLockIndicatorOffsetX 1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="ScrollLockIndicatorOffsetY:-1" Click="NudgeValue_Click" AutomationProperties.Name="ScrollLockIndicatorOffsetY -1"/>
                                                 <TextBlock Text="{Binding ScrollLockIndicatorOffsetY, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="ScrollLockIndicatorOffsetY:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="ScrollLockIndicatorOffsetY:1" Click="NudgeValue_Click" AutomationProperties.Name="ScrollLockIndicatorOffsetY 1"/>
                                             </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,10,0,0">
@@ -504,11 +479,11 @@
                                                 <ColumnDefinition Width="90"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Size" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Size" Foreground="{StaticResource Muted}" FontSize="14" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" Tag="ScrollLockIndicatorSize:-2" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" Tag="ScrollLockIndicatorSize:-2" Click="NudgeValue_Click" AutomationProperties.Name="ScrollLockIndicatorSize -2"/>
                                                 <TextBlock Text="{Binding ScrollLockIndicatorSize, StringFormat='{}{0:F0}px'}" VerticalAlignment="Center" Width="64" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" Tag="ScrollLockIndicatorSize:2" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" Tag="ScrollLockIndicatorSize:2" Click="NudgeValue_Click" AutomationProperties.Name="ScrollLockIndicatorSize 2"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -520,7 +495,7 @@
                         <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="Key Groups" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" Margin="0,0,0,6"/>
-                                <TextBlock Text="Reposition and resize entire groups at once" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,14"/>
+                                <TextBlock Text="Reposition and resize entire groups at once" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,14"/>
 
                                 <ItemsControl ItemsSource="{Binding ClusterItems}">
                                     <ItemsControl.ItemTemplate>
@@ -535,9 +510,9 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="X" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="OffsetX:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="OffsetX:-1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetX -1"/>
                                                             <TextBlock Text="{Binding OffsetX, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="OffsetX:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="OffsetX:1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetX 1"/>
                                                         </StackPanel>
                                                     </Grid>
                                                     <Grid Margin="0,0,0,6">
@@ -547,9 +522,9 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="Y" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="OffsetY:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="OffsetY:-1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetY -1"/>
                                                             <TextBlock Text="{Binding OffsetY, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="OffsetY:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="OffsetY:1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetY 1"/>
                                                         </StackPanel>
                                                     </Grid>
                                                     <Grid Margin="0,0,0,6">
@@ -559,9 +534,9 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="Width" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="WidthAdjustment:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="WidthAdjustment:-1" Click="NudgeValue_Click" AutomationProperties.Name="WidthAdjustment -1"/>
                                                             <TextBlock Text="{Binding WidthAdjustment, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="WidthAdjustment:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="WidthAdjustment:1" Click="NudgeValue_Click" AutomationProperties.Name="WidthAdjustment 1"/>
                                                         </StackPanel>
                                                     </Grid>
                                                     <Grid Margin="0,0,0,6">
@@ -571,9 +546,9 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="Gap X" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="GapX:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="GapX:-1" Click="NudgeValue_Click" AutomationProperties.Name="GapX -1"/>
                                                             <TextBlock Text="{Binding GapX, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="GapX:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="GapX:1" Click="NudgeValue_Click" AutomationProperties.Name="GapX 1"/>
                                                         </StackPanel>
                                                     </Grid>
                                                     <Grid Margin="0,0,0,6">
@@ -583,12 +558,12 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="Gap Y" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="GapY:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="GapY:-1" Click="NudgeValue_Click" AutomationProperties.Name="GapY -1"/>
                                                             <TextBlock Text="{Binding GapY, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="GapY:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="GapY:1" Click="NudgeValue_Click" AutomationProperties.Name="GapY 1"/>
                                                         </StackPanel>
                                                     </Grid>
-                                                    <Button Content="Reset" Click="ResetSelectedCluster_Click" HorizontalAlignment="Left" Margin="0,8,0,0" Height="28" Padding="14,0" FontSize="11" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1"/>
+                                                    <Button Content="Reset" Click="ResetSelectedCluster_Click" HorizontalAlignment="Left" Margin="0,8,0,0" Height="28" Padding="14,0" FontSize="13" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1"/>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -601,7 +576,7 @@
                         <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="Letter Row Offsets" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" Margin="0,0,0,6"/>
-                                <TextBlock Text="Shift each letter/symbol row left or right independently. Special keys (Tab, Caps, Shift, Ctrl, Alt, Win, Space, Enter, Backspace) are not affected." Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,14"/>
+                                <TextBlock Text="Shift each letter/symbol row left or right independently. Special keys (Tab, Caps, Shift, Ctrl, Alt, Win, Space, Enter, Backspace) are not affected." Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,14"/>
 
                                 <ItemsControl ItemsSource="{Binding RowItems}">
                                     <ItemsControl.ItemTemplate>
@@ -616,11 +591,11 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="X" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="OffsetX:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="OffsetX:-1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetX -1"/>
                                                             <Button Style="{StaticResource NudgeBtn}" Content="«" Tag="X:-key" Click="NudgeRowKey_Click" Margin="4,0,0,0"/>
                                                             <TextBlock Text="{Binding OffsetX, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
                                                             <Button Style="{StaticResource NudgeBtn}" Content="»" Tag="X:key" Click="NudgeRowKey_Click" Margin="0,0,4,0"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="OffsetX:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="OffsetX:1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetX 1"/>
                                                         </StackPanel>
                                                     </Grid>
                                                     <Grid Margin="0,0,0,6">
@@ -630,9 +605,9 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="Y" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="OffsetY:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="OffsetY:-1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetY -1"/>
                                                             <TextBlock Text="{Binding OffsetY, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="OffsetY:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="OffsetY:1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetY 1"/>
                                                         </StackPanel>
                                                     </Grid>
                                                     <Grid Margin="0,0,0,6">
@@ -642,9 +617,9 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="Gap X" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="GapX:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="GapX:-1" Click="NudgeValue_Click" AutomationProperties.Name="GapX -1"/>
                                                             <TextBlock Text="{Binding GapX, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="GapX:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="GapX:1" Click="NudgeValue_Click" AutomationProperties.Name="GapX 1"/>
                                                         </StackPanel>
                                                     </Grid>
                                                     <Grid Margin="0,0,0,6">
@@ -654,12 +629,12 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="Gap Y" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="GapY:-1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="GapY:-1" Click="NudgeValue_Click" AutomationProperties.Name="GapY -1"/>
                                                             <TextBlock Text="{Binding GapY, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="GapY:1" Click="NudgeValue_Click"/>
+                                                            <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="GapY:1" Click="NudgeValue_Click" AutomationProperties.Name="GapY 1"/>
                                                         </StackPanel>
                                                     </Grid>
-                                                    <Button Content="Reset" Click="ResetSelectedRow_Click" HorizontalAlignment="Left" Margin="0,8,0,0" Height="28" Padding="14,0" FontSize="11" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1"/>
+                                                    <Button Content="Reset" Click="ResetSelectedRow_Click" HorizontalAlignment="Left" Margin="0,8,0,0" Height="28" Padding="14,0" FontSize="13" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1"/>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -672,8 +647,8 @@
                         <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="Open Keyboard Button" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" Margin="0,0,0,6"/>
-                                <TextBlock Text="Position and size the transparent main-window overlay button" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,14"/>
-                                <TextBlock Text="Fine mode: 1px / 1 unit. Hold Shift for faster movement." Foreground="#B7C6E0" FontSize="11" Margin="0,0,0,10"/>
+                                <TextBlock Text="Position and size the transparent main-window overlay button" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,14"/>
+                                <TextBlock Text="Fine mode: 1px / 1 unit. Hold Shift for faster movement." Foreground="#B7C6E0" FontSize="13" Margin="0,0,0,10"/>
 
                                 <Border BorderBrush="#1E3050" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,8" Background="#0D1525">
                                     <StackPanel>
@@ -683,13 +658,13 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Slider Minimum="0" Maximum="1500" Value="{Binding OpenKeyboardButtonX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SmallChange="0.1" LargeChange="1" VerticalAlignment="Center"/>
+                                            <Slider Minimum="0" Maximum="1500" Value="{Binding OpenKeyboardButtonX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SmallChange="0.1" LargeChange="1" VerticalAlignment="Center" AutomationProperties.Name="OpenKeyboardButtonX"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="OpenKeyboardButtonX:-1" Click="NudgeValue_Click"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−0.1" Tag="OpenKeyboardButtonX:-0.1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="OpenKeyboardButtonX:-1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonX -1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−0.1" Tag="OpenKeyboardButtonX:-0.1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonX -0.1"/>
                                                 <TextBlock Text="{Binding OpenKeyboardButtonX, StringFormat='{}{0:F1}'}" VerticalAlignment="Center" Width="60" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+0.1" Tag="OpenKeyboardButtonX:0.1" Click="NudgeValue_Click"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="OpenKeyboardButtonX:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+0.1" Tag="OpenKeyboardButtonX:0.1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonX 0.1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="OpenKeyboardButtonX:1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonX 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -703,13 +678,13 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Slider Minimum="0" Maximum="1200" Value="{Binding OpenKeyboardButtonY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SmallChange="0.1" LargeChange="1" VerticalAlignment="Center"/>
+                                            <Slider Minimum="0" Maximum="1200" Value="{Binding OpenKeyboardButtonY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SmallChange="0.1" LargeChange="1" VerticalAlignment="Center" AutomationProperties.Name="OpenKeyboardButtonY"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="OpenKeyboardButtonY:-1" Click="NudgeValue_Click"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−0.1" Tag="OpenKeyboardButtonY:-0.1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="OpenKeyboardButtonY:-1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonY -1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−0.1" Tag="OpenKeyboardButtonY:-0.1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonY -0.1"/>
                                                 <TextBlock Text="{Binding OpenKeyboardButtonY, StringFormat='{}{0:F1}'}" VerticalAlignment="Center" Width="60" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+0.1" Tag="OpenKeyboardButtonY:0.1" Click="NudgeValue_Click"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="OpenKeyboardButtonY:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+0.1" Tag="OpenKeyboardButtonY:0.1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonY 0.1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="OpenKeyboardButtonY:1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonY 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -723,13 +698,13 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Slider Minimum="100" Maximum="600" Value="{Binding OpenKeyboardButtonWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SmallChange="0.1" LargeChange="1" VerticalAlignment="Center"/>
+                                            <Slider Minimum="100" Maximum="600" Value="{Binding OpenKeyboardButtonWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SmallChange="0.1" LargeChange="1" VerticalAlignment="Center" AutomationProperties.Name="OpenKeyboardButtonWidth"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="OpenKeyboardButtonWidth:-1" Click="NudgeValue_Click"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−0.1" Tag="OpenKeyboardButtonWidth:-0.1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="OpenKeyboardButtonWidth:-1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonWidth -1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−0.1" Tag="OpenKeyboardButtonWidth:-0.1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonWidth -0.1"/>
                                                 <TextBlock Text="{Binding OpenKeyboardButtonWidth, StringFormat='{}{0:F1}'}" VerticalAlignment="Center" Width="60" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+0.1" Tag="OpenKeyboardButtonWidth:0.1" Click="NudgeValue_Click"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="OpenKeyboardButtonWidth:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+0.1" Tag="OpenKeyboardButtonWidth:0.1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonWidth 0.1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="OpenKeyboardButtonWidth:1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonWidth 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -743,27 +718,27 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Slider Minimum="20" Maximum="200" Value="{Binding OpenKeyboardButtonHeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SmallChange="0.1" LargeChange="1" VerticalAlignment="Center"/>
+                                            <Slider Minimum="20" Maximum="200" Value="{Binding OpenKeyboardButtonHeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SmallChange="0.1" LargeChange="1" VerticalAlignment="Center" AutomationProperties.Name="OpenKeyboardButtonHeight"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="OpenKeyboardButtonHeight:-1" Click="NudgeValue_Click"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−0.1" Tag="OpenKeyboardButtonHeight:-0.1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="OpenKeyboardButtonHeight:-1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonHeight -1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−0.1" Tag="OpenKeyboardButtonHeight:-0.1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonHeight -0.1"/>
                                                 <TextBlock Text="{Binding OpenKeyboardButtonHeight, StringFormat='{}{0:F1}'}" VerticalAlignment="Center" Width="60" TextAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+0.1" Tag="OpenKeyboardButtonHeight:0.1" Click="NudgeValue_Click"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="OpenKeyboardButtonHeight:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+0.1" Tag="OpenKeyboardButtonHeight:0.1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonHeight 0.1"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="OpenKeyboardButtonHeight:1" Click="NudgeValue_Click" AutomationProperties.Name="OpenKeyboardButtonHeight 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
                                 </Border>
 
-                                <Button Content="Reset" Click="ResetOpenKeyboardButton_Click" HorizontalAlignment="Left" Height="30" Padding="14,0" FontSize="12" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1"/>
+                                <Button Content="Reset" Click="ResetOpenKeyboardButton_Click" HorizontalAlignment="Left" Height="30" Padding="14,0" FontSize="14" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1"/>
                             </StackPanel>
                         </Border>
 
                         <!-- 6. PER KEY -->
-                        <Border Style="{StaticResource Card}" Padding="20">
+                        <Border x:Name="KeysCard" Style="{StaticResource Card}" Padding="20">
                             <StackPanel>
                                 <TextBlock Text="Individual Keys" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" Margin="0,0,0,6"/>
-                                <TextBlock Text="Click a key in the preview to select it, or drag it to move it" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,14"/>
+                                <TextBlock Text="Click a key in the preview to select it, or drag it to move it" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,0,0,14"/>
                                 <TextBlock Text="{Binding SelectedKeyItem.Name, TargetNullValue='Click a key in the preview'}" FontWeight="SemiBold" FontSize="14" Foreground="#5AD8FF" Margin="0,0,0,12"/>
 
                                 <StackPanel DataContext="{Binding SelectedKeyItem}">
@@ -775,9 +750,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Shift X" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="OffsetX:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="OffsetX:-1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetX -1"/>
                                                 <TextBlock Text="{Binding OffsetX, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="OffsetX:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="OffsetX:1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetX 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -790,9 +765,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Shift Y" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="OffsetY:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="OffsetY:-1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetY -1"/>
                                                 <TextBlock Text="{Binding OffsetY, StringFormat='{}{0:F0}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="OffsetY:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="OffsetY:1" Click="NudgeValue_Click" AutomationProperties.Name="OffsetY 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -805,9 +780,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Width" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="WidthAdjustment:-0.1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="WidthAdjustment:-0.1" Click="NudgeValue_Click" AutomationProperties.Name="WidthAdjustment -0.1"/>
                                                 <TextBlock Text="{Binding WidthAdjustment, StringFormat='{}{0:F2}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="WidthAdjustment:0.1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="WidthAdjustment:0.1" Click="NudgeValue_Click" AutomationProperties.Name="WidthAdjustment 0.1"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -820,9 +795,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Height" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="HeightAdjustment:-0.1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="HeightAdjustment:-0.1" Click="NudgeValue_Click" AutomationProperties.Name="HeightAdjustment -0.1"/>
                                                 <TextBlock Text="{Binding HeightAdjustment, StringFormat='{}{0:F2}'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="HeightAdjustment:0.1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="HeightAdjustment:0.1" Click="NudgeValue_Click" AutomationProperties.Name="HeightAdjustment 0.1"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -835,9 +810,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Face W" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="InnerInsetXAdjustmentPercent:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="InnerInsetXAdjustmentPercent:-1" Click="NudgeValue_Click" AutomationProperties.Name="InnerInsetXAdjustmentPercent -1"/>
                                                 <TextBlock Text="{Binding InnerInsetXAdjustmentPercent, StringFormat='{}{0:F0}%'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="InnerInsetXAdjustmentPercent:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="InnerInsetXAdjustmentPercent:1" Click="NudgeValue_Click" AutomationProperties.Name="InnerInsetXAdjustmentPercent 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -850,9 +825,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Face H" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="InnerInsetYAdjustmentPercent:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="InnerInsetYAdjustmentPercent:-1" Click="NudgeValue_Click" AutomationProperties.Name="InnerInsetYAdjustmentPercent -1"/>
                                                 <TextBlock Text="{Binding InnerInsetYAdjustmentPercent, StringFormat='{}{0:F0}%'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="InnerInsetYAdjustmentPercent:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="InnerInsetYAdjustmentPercent:1" Click="NudgeValue_Click" AutomationProperties.Name="InnerInsetYAdjustmentPercent 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -865,9 +840,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Face ⇔" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="InnerOffsetXAdjustmentPercent:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="InnerOffsetXAdjustmentPercent:-1" Click="NudgeValue_Click" AutomationProperties.Name="InnerOffsetXAdjustmentPercent -1"/>
                                                 <TextBlock Text="{Binding InnerOffsetXAdjustmentPercent, StringFormat='{}{0:F0}%'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="InnerOffsetXAdjustmentPercent:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="InnerOffsetXAdjustmentPercent:1" Click="NudgeValue_Click" AutomationProperties.Name="InnerOffsetXAdjustmentPercent 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -880,19 +855,20 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Face ⇅" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="InnerOffsetYAdjustmentPercent:-1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="InnerOffsetYAdjustmentPercent:-1" Click="NudgeValue_Click" AutomationProperties.Name="InnerOffsetYAdjustmentPercent -1"/>
                                                 <TextBlock Text="{Binding InnerOffsetYAdjustmentPercent, StringFormat='{}{0:F0}%'}" VerticalAlignment="Center" Width="50" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="InnerOffsetYAdjustmentPercent:1" Click="NudgeValue_Click"/>
+                                                <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="InnerOffsetYAdjustmentPercent:1" Click="NudgeValue_Click" AutomationProperties.Name="InnerOffsetYAdjustmentPercent 1"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
 
-                                    <Button Content="Reset This Key" Margin="0,12,0,0" Click="ResetSelectedKey_Click" Height="32" FontSize="12" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1" HorizontalAlignment="Left" Padding="16,0"/>
+                                    <Button Content="Reset This Key" Margin="0,12,0,0" Click="ResetSelectedKey_Click" Height="32" FontSize="14" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1" HorizontalAlignment="Left" Padding="16,0"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
-                </ScrollViewer>
+                    </ScrollViewer>
+                </DockPanel>
 
                 <!-- RIGHT: PREVIEW -->
                 <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16" Margin="0,0,10,0">
@@ -906,13 +882,13 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <TextBlock Text="Preview" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Live preview" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Cyan}" VerticalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal" Margin="16,0,0,0">
-                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="16" Click="ZoomOut_Click" Margin="0,0,4,0"/>
+                                <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="16" AutomationProperties.Name="Zoom out" Click="ZoomOut_Click" Margin="0,0,4,0"/>
                                 <TextBlock Text="{Binding ZoomLevel, StringFormat='{}{0:0}%'}" VerticalAlignment="Center" Width="44" TextAlignment="Center" FontSize="13" Foreground="{StaticResource Muted}"/>
-                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="16" Click="ZoomIn_Click" Margin="4,0,0,0"/>
-                            </StackPanel>
-                            <TextBlock Text="Drag:" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="18,0,6,0"/>
+                                <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="16" x:Name="ZoomIn" AutomationProperties.Name="Zoom in" Click="ZoomIn_Click" Margin="4,0,0,0"/>
+                    <Button Style="{StaticResource ActionBtn}" Content="Fit" x:Name="FitPreview" Click="Fit_Click" Margin="8,0,0,0"/></StackPanel>
+                            <TextBlock Text="Drag:" Foreground="{StaticResource Muted}" FontSize="14" VerticalAlignment="Center" Margin="18,0,6,0"/>
                             <ComboBox x:Name="DragModeComboBox"
                                       Width="96"
                                       Height="30"
@@ -926,7 +902,7 @@
                         </StackPanel>
 
                         <Border Grid.Row="1" Margin="0,0,0,10" Background="#060C18" BorderBrush="#1A2A45" BorderThickness="1" CornerRadius="12" Padding="6">
-                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer x:Name="PreviewScroll" SizeChanged="PreviewSizeChanged" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
                                 <Viewbox Stretch="Uniform" x:Name="PreviewViewbox" MinWidth="200" MinHeight="100">
                                     <controls:KeyboardControl x:Name="PreviewKeyboard"
                                                               ItemsSource="{Binding KeyboardKeys}"
@@ -950,60 +926,60 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                     <TextBlock Text="Keyboard Window Panels" FontWeight="Bold" FontSize="14" Foreground="{StaticResource Cyan}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Soundboard status + close X" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <TextBlock Text="Horizontal  /  Vertical  /  Width  /  Height" Foreground="#BCD0E9" FontSize="13" Margin="16,0,0,0" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <TextBlock Text="Soundboard" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Width="74"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="SoundboardPanelX:-1" Click="NudgeValue_Click"/>
+                                    <TextBlock Text="Soundboard" Foreground="{StaticResource Muted}" FontSize="14" VerticalAlignment="Center" Width="98"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="SoundboardPanelX:-1" Click="NudgeValue_Click" AutomationProperties.Name="SoundboardPanelX -1"/>
                                     <TextBlock Text="{Binding SoundboardPanelX, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="42" TextAlignment="Center" FontSize="13"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="SoundboardPanelX:1" Click="NudgeValue_Click"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="SoundboardPanelY:-1" Click="NudgeValue_Click" Margin="8,0,0,0"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="SoundboardPanelX:1" Click="NudgeValue_Click" AutomationProperties.Name="SoundboardPanelX 1"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="SoundboardPanelY:-1" Click="NudgeValue_Click" Margin="8,0,0,0" AutomationProperties.Name="SoundboardPanelY -1"/>
                                     <TextBlock Text="{Binding SoundboardPanelY, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="42" TextAlignment="Center" FontSize="13"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="SoundboardPanelY:1" Click="NudgeValue_Click"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="SoundboardPanelWidth:-5" Click="NudgeValue_Click" Margin="8,0,0,0"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="SoundboardPanelY:1" Click="NudgeValue_Click" AutomationProperties.Name="SoundboardPanelY 1"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="SoundboardPanelWidth:-5" Click="NudgeValue_Click" Margin="8,0,0,0" AutomationProperties.Name="SoundboardPanelWidth -5"/>
                                     <TextBlock Text="{Binding SoundboardPanelWidth, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="42" TextAlignment="Center" FontSize="13"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="SoundboardPanelWidth:5" Click="NudgeValue_Click"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="SoundboardPanelHeight:-5" Click="NudgeValue_Click" Margin="8,0,0,0"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="SoundboardPanelWidth:5" Click="NudgeValue_Click" AutomationProperties.Name="SoundboardPanelWidth 5"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="SoundboardPanelHeight:-5" Click="NudgeValue_Click" Margin="8,0,0,0" AutomationProperties.Name="SoundboardPanelHeight -5"/>
                                     <TextBlock Text="{Binding SoundboardPanelHeight, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="42" TextAlignment="Center" FontSize="13"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="SoundboardPanelHeight:5" Click="NudgeValue_Click"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="SoundboardPanelHeight:5" Click="NudgeValue_Click" AutomationProperties.Name="SoundboardPanelHeight 5"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <TextBlock Text="Close X" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Width="74"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="ClosePanelX:-1" Click="NudgeValue_Click"/>
+                                    <TextBlock Text="Close X" Foreground="{StaticResource Muted}" FontSize="14" VerticalAlignment="Center" Width="98"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="◀" Tag="ClosePanelX:-1" Click="NudgeValue_Click" AutomationProperties.Name="ClosePanelX -1"/>
                                     <TextBlock Text="{Binding ClosePanelX, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="42" TextAlignment="Center" FontSize="13"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="ClosePanelX:1" Click="NudgeValue_Click"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="ClosePanelY:-1" Click="NudgeValue_Click" Margin="8,0,0,0"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="▶" Tag="ClosePanelX:1" Click="NudgeValue_Click" AutomationProperties.Name="ClosePanelX 1"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="▲" Tag="ClosePanelY:-1" Click="NudgeValue_Click" Margin="8,0,0,0" AutomationProperties.Name="ClosePanelY -1"/>
                                     <TextBlock Text="{Binding ClosePanelY, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="42" TextAlignment="Center" FontSize="13"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="ClosePanelY:1" Click="NudgeValue_Click"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="ClosePanelWidth:-5" Click="NudgeValue_Click" Margin="8,0,0,0"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="▼" Tag="ClosePanelY:1" Click="NudgeValue_Click" AutomationProperties.Name="ClosePanelY 1"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="ClosePanelWidth:-5" Click="NudgeValue_Click" Margin="8,0,0,0" AutomationProperties.Name="ClosePanelWidth -5"/>
                                     <TextBlock Text="{Binding ClosePanelWidth, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="42" TextAlignment="Center" FontSize="13"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="ClosePanelWidth:5" Click="NudgeValue_Click"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="ClosePanelHeight:-5" Click="NudgeValue_Click" Margin="8,0,0,0"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="ClosePanelWidth:5" Click="NudgeValue_Click" AutomationProperties.Name="ClosePanelWidth 5"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="−" FontSize="18" Tag="ClosePanelHeight:-5" Click="NudgeValue_Click" Margin="8,0,0,0" AutomationProperties.Name="ClosePanelHeight -5"/>
                                     <TextBlock Text="{Binding ClosePanelHeight, StringFormat='{}{0:F0}'}" Foreground="White" VerticalAlignment="Center" Width="42" TextAlignment="Center" FontSize="13"/>
-                                    <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="ClosePanelHeight:5" Click="NudgeValue_Click"/>
+                                    <Button Style="{StaticResource NudgeBtn}" Content="+" FontSize="18" Tag="ClosePanelHeight:5" Click="NudgeValue_Click" AutomationProperties.Name="ClosePanelHeight 5"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <Button Content="Reset Soundboard" Click="ResetSoundboardPanel_Click" HorizontalAlignment="Left" Height="26" Padding="12,0" FontSize="11" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1" Margin="0,0,8,0"/>
-                                    <Button Content="Reset Close X" Click="ResetClosePanel_Click" HorizontalAlignment="Left" Height="26" Padding="12,0" FontSize="11" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1"/>
+                                    <Button Content="Reset Soundboard" Click="ResetSoundboardPanel_Click" HorizontalAlignment="Left" Height="26" Padding="12,0" FontSize="13" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1" Margin="0,0,8,0"/>
+                                    <Button Content="Reset Close X" Click="ResetClosePanel_Click" HorizontalAlignment="Left" Height="26" Padding="12,0" FontSize="13" Cursor="Hand" Background="#1A2A45" BorderBrush="#3A5A7A" Foreground="#D7E3F5" BorderThickness="1"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Row="3" Margin="0,0,0,10" Background="#0F1A2B" BorderBrush="#2D455F" BorderThickness="1" CornerRadius="14" Padding="12">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock Text="Open Keyboard Button" FontWeight="Bold" FontSize="14" Foreground="{StaticResource Cyan}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Click the rectangle to select, then tweak it below" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                                </StackPanel>
-                                <TextBlock Text="Move and resize the Open Keyboard Button on the main page. Changes apply live to the main window and are saved only when you press Save."
-                                           Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,8" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
+                    <Border Grid.Row="3" Margin="0,0,0,12" Padding="14,10" Background="#102C39" CornerRadius="10">
+                        <Grid>
+                            <TextBlock x:Name="AlignmentState" AutomationProperties.LiveSetting="Polite" Text="Current alignment" Foreground="#82EAFF" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock HorizontalAlignment="Right" Foreground="#E2F4FF" FontSize="14">
+                                <Run Text="X  "/><Run Text="{Binding PreviewOffsetX, Mode=OneWay, StringFormat={}{0:F1}}"/>
+                                <Run Text="     Y  "/><Run Text="{Binding PreviewOffsetY, Mode=OneWay, StringFormat={}{0:F1}}"/>
+                                <Run Text="     Key size  "/><Run Text="{Binding PreviewKeyUnit, Mode=OneWay, StringFormat={}{0:F1}}"/>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
 
                         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,4">
-                            <Button Style="{StaticResource ActionBtn}" Content="Set as Default" Margin="0,0,10,0" Click="SetAsDefault_Click" ToolTip="Snap current layout as the new zero point for all groups, rows and keys. Gap sliders no longer affect keys until you press Reset All."/>
+                            <Button Style="{StaticResource ActionBtn}" Content="Set baseline" Margin="0,0,10,0" Click="SetAsDefault_Click" ToolTip="Snap current layout as the new zero point for all groups, rows and keys. Gap sliders no longer affect keys until you press Reset All."/>
                             <Button Style="{StaticResource ActionBtn}" Content="Reset All" Margin="0,0,10,0" Click="ResetAll_Click"/>
-                            <Button Style="{StaticResource ActionBtn}" Content="💾 Save" Margin="0,0,10,0" Click="SavePermanently_Click"/>
+                        <Button x:Name="SaveAlignment" Style="{StaticResource ActionBtn}" Background="#08596D" BorderBrush="#43DDFF" Content="Save alignment" Margin="0,0,10,0" Click="SavePermanently_Click"/>
                             <Button Style="{StaticResource ActionBtn}" Content="Close" Click="CloseButton_Click"/>
                         </StackPanel>
                     </Grid>
@@ -1017,4 +993,5 @@
             </EventTrigger>
         </Border.Triggers>
     </Border>
+    </Viewbox>
 </Window>

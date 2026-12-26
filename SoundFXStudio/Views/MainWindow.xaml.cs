@@ -18,8 +18,15 @@ using NAudio.Wave;
 
 namespace SoundFXStudio;
 
+internal interface IStudioNavigation
+{
+    string CurrentPage { get; set; }
+    string SettingsSection { get; set; }
+}
+
 public partial class MainWindow : Window
 {
+    private IStudioNavigation Navigation => (IStudioNavigation)DataContext;
     private MainViewModel ViewModel => (MainViewModel)DataContext;
     private readonly ILogService? _logService;
     private KeyboardCalibrationWindow? _keyboardCalibrationWindow;
@@ -228,17 +235,10 @@ public partial class MainWindow : Window
     {
         if (sender is FrameworkElement { Tag: string section })
         {
-            ViewModel.SettingsSection = section;
+            Navigation.SettingsSection = section;
         }
 
-        if (ViewModel.SettingsSection == "Advanced")
-        {
-            EnsureAdvancedVmTimer();
-        }
-        else
-        {
-            _advancedVmTimer?.Stop();
-        }
+        UpdateCurrentPageDisplay();
     }
 
     private void AddBindingButton_Click(object sender, RoutedEventArgs e)
@@ -493,6 +493,12 @@ public partial class MainWindow : Window
 
     private void UpdateCurrentPageDisplay()
     {
+        if (DataContext is not MainViewModel model) return;
+        if (model.CurrentPage == "Settings" && model.SettingsSection == "Advanced")
+        {
+            if (_advancedVmTimer?.IsEnabled != true) EnsureAdvancedVmTimer();
+        }
+        else _advancedVmTimer?.Stop();
     }
 
     private void PopulateAudioCombos()
@@ -846,25 +852,25 @@ public partial class MainWindow : Window
 
     private void NavigateHome_Click(object sender, RoutedEventArgs e)
     {
-        ViewModel.CurrentPage = "Home";
+        Navigation.CurrentPage = "Home";
         UpdateCurrentPageDisplay();
     }
 
     private void NavigateSoundLibrary_Click(object sender, RoutedEventArgs e)
     {
-        ViewModel.CurrentPage = "SoundLibrary";
+        Navigation.CurrentPage = "SoundLibrary";
         UpdateCurrentPageDisplay();
     }
 
     private void NavigateEffects_Click(object sender, RoutedEventArgs e)
     {
-        ViewModel.CurrentPage = "Effects";
+        Navigation.CurrentPage = "Effects";
         UpdateCurrentPageDisplay();
     }
 
     private void NavigateSettings_Click(object sender, RoutedEventArgs e)
     {
-        ViewModel.CurrentPage = "Settings";
+        Navigation.CurrentPage = "Settings";
         UpdateCurrentPageDisplay();
     }
 

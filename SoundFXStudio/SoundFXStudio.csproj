@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>1.0.9</Version>
+    <Version>1.0.10</Version>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -22,6 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="keyboard-calibration.json" LogicalName="SoundFXStudio.DefaultKeyboard.json" />
     <Resource Include="Assets\SoundFXStudioLogo.png" />
     <Resource Include="Assets\Keyboards\LEDOFF.png" />
     <Resource Include="Assets\Keyboards\LEDON.png" />

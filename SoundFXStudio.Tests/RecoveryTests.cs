@@ -21,6 +21,31 @@ public class RecoveryTests
         Assert.Equal(123, JsonSerializer.SerializeToElement(preset).GetProperty("Extra").GetInt32());
     }
 
+    [Theory]
+    [InlineData(36, 51, 417, 276, 54)]
+    [InlineData(37, 37, 488, 220, 48)]
+    public void MigrateOnlyOriginalKeyboardTarget(int x, int left, int top, int width, int height)
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("SoundFX-geometry-");
+        try
+        {
+            var service = new SoundFXStudio.Services.ConfigService(appFolder: folder.FullName);
+            var config = new AppConfig();
+            var target = config.Settings.KeyboardCalibration;
+            target.OpenKeyboardButtonX = x;
+            target.OpenKeyboardButtonY = 488;
+            target.OpenKeyboardButtonWidth = 220;
+            target.OpenKeyboardButtonHeight = 48;
+            service.Save(config);
+            var result = service.Load().Settings.KeyboardCalibration;
+            Assert.Equal(left, result.OpenKeyboardButtonX);
+            Assert.Equal(top, result.OpenKeyboardButtonY);
+            Assert.Equal(width, result.OpenKeyboardButtonWidth);
+            Assert.Equal(height, result.OpenKeyboardButtonHeight);
+        }
+        finally { folder.Delete(true); }
+    }
+
     private sealed class Signal(int channels) : ISampleProvider
     {
         public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(48000, channels);

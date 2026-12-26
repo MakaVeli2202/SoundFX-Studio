@@ -116,7 +116,7 @@
                 Click="MinimizeButton_Click"
                 ToolTip="Minimize"
                     AutomationProperties.Name="Minimize">
-                <TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons" FontSize="13" VerticalAlignment="Center"/>
+                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Data="M0,6 L12,6" VerticalAlignment="Center"/>
             </Button>
             <Button x:Name="CloseButton"
                     Style="{StaticResource BarCapsuleButton}"
@@ -124,7 +124,7 @@
                     Click="CloseButton_Click"
                     ToolTip="Close"
                     AutomationProperties.Name="Close">
-                <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons" FontSize="14" VerticalAlignment="Center"/>
+                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Data="M0,0 L12,12 M0,12 L12,0" VerticalAlignment="Center"/>
             </Button>
     </StackPanel>
 

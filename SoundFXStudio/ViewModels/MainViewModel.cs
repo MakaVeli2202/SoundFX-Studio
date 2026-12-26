@@ -19,7 +19,7 @@ using Key = System.Windows.Input.Key;
 
 namespace SoundFXStudio.ViewModels;
 
-public sealed class MainViewModel : ObservableObject
+public sealed class MainViewModel : ObservableObject, IStudioNavigation
     , IDisposable
 {
     private readonly ILogService? _logService;
